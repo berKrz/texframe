@@ -35,7 +35,7 @@ stub() {
     (( n <= 99 )) || die "section numbers go up to 99"
     title=${name//[-_]/ }
     title=${title^}
-    printf '\\section{%s}\n\\label{sec:%s}\n\n' "$title" "$name" > "$(path "$n" "$name")"
+    printf '\\hOne{%s}\n\\label{sec:%s}\n\n' "$title" "$name" > "$(path "$n" "$name")"
     echo "created $(path "$n" "$name")"
 }
 

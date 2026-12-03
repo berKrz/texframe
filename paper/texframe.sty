@@ -1,0 +1,62 @@
+% texframe semantic layer: the only commands sections should rely on
+%
+% Frames must load this package LAST in their preamble (it loads hyperref
+% and cleveref), then call \setbaselevel
+%
+% Any option given to this package is passed to cleveref,
+% e.g. \usepackage[capitalise,noabbrev]{texframe}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{texframe}[2026/12/03 texframe semantic layer]
+
+\DeclareOption*{\PassOptionsToPackage{\CurrentOption}{cleveref}}
+\ProcessOptions\relax
+
+\RequirePackage{hyperref}
+\RequirePackage{cleveref}
+
+% ---------------------------------------------------------------------------
+% Headings: \hOne, \hTwo, \hThree map onto real sectioning commands
+% relative to a base level chosen by the frame
+%   article: \setbaselevel{section}  -> section / subsection / subsubsection
+%   thesis:  \setbaselevel{chapter}  -> chapter / section / subsection
+%   article embedded in a thesis chapter: \setbaselevel{subsection}
+% Each supports * (unnumbered) and [short title], like the originals
+% ---------------------------------------------------------------------------
+\newcommand*\tf@base@chapter{%
+  \def\tf@lvl@i{chapter}\def\tf@lvl@ii{section}\def\tf@lvl@iii{subsection}}
+\newcommand*\tf@base@section{%
+  \def\tf@lvl@i{section}\def\tf@lvl@ii{subsection}\def\tf@lvl@iii{subsubsection}}
+\newcommand*\tf@base@subsection{%
+  \def\tf@lvl@i{subsection}\def\tf@lvl@ii{subsubsection}\def\tf@lvl@iii{paragraph}}
+
+\newcommand*\setbaselevel[1]{%
+  \ifcsname tf@base@#1\endcsname
+    \csname tf@base@#1\endcsname
+  \else
+    \PackageError{texframe}{Unknown base level '#1'}%
+      {Use chapter, section or subsection.}%
+  \fi}
+
+\setbaselevel{section}
+
+% #1 level command name, #2 star, #3 short title, #4 title
+\newcommand\tf@heading[4]{%
+  \IfBooleanTF{#2}
+    {\csname #1\endcsname*{#4}}
+    {\IfNoValueTF{#3}
+      {\csname #1\endcsname{#4}}
+      {\csname #1\endcsname[#3]{#4}}}}
+
+\NewDocumentCommand\hOne  {s o m}{\tf@heading{\tf@lvl@i}  {#1}{#2}{#3}}
+\NewDocumentCommand\hTwo  {s o m}{\tf@heading{\tf@lvl@ii} {#1}{#2}{#3}}
+\NewDocumentCommand\hThree{s o m}{\tf@heading{\tf@lvl@iii}{#1}{#2}{#3}}
+
+% ---------------------------------------------------------------------------
+% Citations
+%   \cite{key}   parenthetical, works everywhere
+%   \tcite{key}  textual ("Silva (2020) showed..."), fallback to plain \cite
+%                Frames \renewcommand it after loading this package
+% ---------------------------------------------------------------------------
+\newcommand\tcite{\cite}
+
+\endinput

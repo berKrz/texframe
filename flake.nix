@@ -21,6 +21,7 @@
           tex = pkgs.texliveSmall.withPackages (
             ps: with ps; [
               latexmk
+              cleveref
             ]
           );
         in
