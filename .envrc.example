@@ -1,1 +1,2 @@
 use flake
+export TEXFRAME_GENERATED="$PWD/paper/generated"

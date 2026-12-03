@@ -31,3 +31,7 @@ section-add name position:
 # Close numbering gaps (01, 02, 03, ...)
 section-renumber:
     tools/section renumber
+
+# Run code/gen/ generators in order, then convert their values for LaTeX
+gen:
+    tools/gen

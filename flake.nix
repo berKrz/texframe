@@ -25,6 +25,7 @@
               natbib
               babel-portuges
               hyphen-portuguese
+              siunitx
             ]
           );
         in
@@ -32,6 +33,7 @@
           default = pkgs.mkShell {
             packages = [
               tex
+              pkgs.python3
               pkgs.just
             ];
           };

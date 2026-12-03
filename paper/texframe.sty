@@ -11,6 +11,8 @@
 \DeclareOption*{\PassOptionsToPackage{\CurrentOption}{cleveref}}
 \ProcessOptions\relax
 
+\RequirePackage{xcolor}
+\RequirePackage{siunitx}
 \RequirePackage{hyperref}
 \RequirePackage{cleveref}
 
@@ -174,5 +176,70 @@
 % --- PDF properties --------------------------------------------------------
 \AtBeginDocument{%
   \hypersetup{pdftitle={\thePaperTitle}, pdfauthor={\tf@pdfauthors}}}
+
+% ---------------------------------------------------------------------------
+% Generated values: tools/texvals turns generated/values/*.json into
+% generated/values.tex, loaded below
+%   \val[siunitx options]{key}  numbers go through \num; text prints as-is
+%   \pct[siunitx options]{key}  number x 100 as a percentage, 1 decimal
+%                               by default
+%
+% A missing key prints ??key?? in red and emits a warning (like an
+% undefined \ref)
+% \highlightValues colors every generated value
+% The decimal marker follows the current language
+% ---------------------------------------------------------------------------
+\newcommand\tfDefNum[2]{%
+  \expandafter\gdef\csname tf@v@#1\endcsname{#2}%
+  \expandafter\gdef\csname tf@vt@#1\endcsname{n}}
+\newcommand\tfDefText[2]{%
+  \expandafter\gdef\csname tf@v@#1\endcsname{#2}%
+  \expandafter\gdef\csname tf@vt@#1\endcsname{t}}
+
+\newif\iftf@hl
+\newcommand\highlightValues{\tf@hltrue}
+\newcommand\tf@show[1]{\iftf@hl\textcolor{teal}{#1}\else#1\fi}
+
+\newcommand\tf@ifval[1]{%
+  \ifcsname tf@v@#1\endcsname
+    \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+\newcommand\tf@ifnum[1]{%
+  \if n\csname tf@vt@#1\endcsname
+    \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+
+\newcommand\tf@missing[1]{%
+  \PackageWarning{texframe}{Value `\detokenize{#1}' undefined}%
+  \textcolor{red}{\textbf{??\detokenize{#1}??}}}
+
+% #1 command (e.g. \num[opts]), #2 number; calls #1 with #2 fully expanded
+\newcommand\tf@callnum[2]{%
+  \def\tf@cmd{#1}%
+  \edef\tf@tmp{{#2}}%
+  \expandafter\tf@cmd\tf@tmp}
+
+\NewDocumentCommand\val{O{} m}{%
+  \tf@ifval{#2}
+    {\tf@show{\tf@ifnum{#2}
+      {\tf@callnum{\num[#1]}{\csname tf@v@#2\endcsname}}
+      {\csname tf@v@#2\endcsname}}}
+    {\tf@missing{#2}}}
+
+\NewDocumentCommand\pct{O{} m}{%
+  \tf@ifval{#2}
+    {\tf@ifnum{#2}
+      {\tf@show{%
+        \tf@callnum{\tf@pctnum{#1}}{\fpeval{\csname tf@v@#2\endcsname*100}}}}
+      {\PackageError{texframe}{\string\pct: value `\detokenize{#2}' is not
+        a number}{\string\pct\space only works on numeric values.}}}
+    {\tf@missing{#2}}}
+\newcommand\tf@pctnum[2]{\num[round-mode=places,round-precision=1,#1]{#2}\%}
+
+% Group thousands in the integer part only (12 345.6789, not 12 345.678 9)
+\sisetup{group-digits=integer}
+\@ifpackageloaded{babel}{%
+  \addto\extrasenglish{\sisetup{output-decimal-marker={.}}}%
+  \addto\extrasbrazilian{\sisetup{output-decimal-marker={,}}}}{}
+
+\InputIfFileExists{generated/values}{}{}
 
 \endinput
