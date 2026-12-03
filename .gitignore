@@ -1,3 +1,9 @@
-/build/
+# Nix / direnv
 .direnv/
 .envrc
+
+# LaTeX build output
+/build/
+
+# Generated on every build from sections/NN-*.tex
+paper/sections/_order.tex

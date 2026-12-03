@@ -18,4 +18,16 @@ clean:
 
 # Open the compiled PDF
 open: build
-  {{ if os() == "macos" { "open" } else { "setsid -f xdg-open" } }} {{ pdf }} >/dev/null 2>&1
+    {{ if os() == "macos" { "open" } else { "setsid -f xdg-open" } }} {{ pdf }} >/dev/null 2>&1
+
+# List sections, or append new ones: just sections intro method results
+sections *names:
+    tools/section new {{ names }}
+
+# Insert a section at a position, shifting later ones (e.g. "just section-add discussion 4")
+section-add name position:
+    tools/section add {{ name }} {{ position }}
+
+# Close numbering gaps (01, 02, 03, ...)
+section-renumber:
+    tools/section renumber
