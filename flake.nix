@@ -22,6 +22,9 @@
             ps: with ps; [
               latexmk
               cleveref
+              natbib
+              babel-portuges
+              hyphen-portuguese
             ]
           );
         in

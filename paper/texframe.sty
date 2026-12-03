@@ -1,10 +1,10 @@
 % texframe semantic layer: the only commands sections should rely on
 %
 % Frames must load this package LAST in their preamble (it loads hyperref
-% and cleveref), then call \setbaselevel
+%   and cleveref), then call \setbaselevel
 %
 % Any option given to this package is passed to cleveref,
-% e.g. \usepackage[capitalise,noabbrev]{texframe}
+%   e.g. \usepackage[capitalise,noabbrev]{texframe}
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{texframe}[2026/12/03 texframe semantic layer]
 
@@ -58,5 +58,121 @@
 %                Frames \renewcommand it after loading this package
 % ---------------------------------------------------------------------------
 \newcommand\tcite{\cite}
+
+% ---------------------------------------------------------------------------
+% Utilities
+% ---------------------------------------------------------------------------
+% \ifFieldEmpty{\macro}{if empty}{if not}
+% The conditional is closed before either branch runs, so branches may
+% safely contain \\ or \and (needed inside \maketitle)
+\newcommand\ifFieldEmpty[1]{%
+  \ifx#1\empty\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+
+% Copies a stored field into #1, or \empty when it was never set
+\newcommand\tf@getfield[2]{%
+  \ifcsname #2\endcsname
+    \global\expandafter\let\expandafter#1\csname #2\endcsname
+  \else
+    \global\let#1\empty
+  \fi}
+
+% ---------------------------------------------------------------------------
+% Metadata: set in metadata.tex, rendered by frames
+% Frames load babel with every language they support;
+%   the main language is selected at \begin{document}
+% ---------------------------------------------------------------------------
+\newcommand*\mainLanguage[1]{\gdef\tf@lang{#1}}
+\mainLanguage{english}
+\AtBeginDocument{\@ifpackageloaded{babel}{\selectlanguage{\tf@lang}}{}}
+
+\providecommand\keywordsname{Keywords}
+\@ifpackageloaded{babel}{%
+  \addto\captionsenglish{\def\keywordsname{Keywords}}%
+  \addto\captionsbrazilian{\def\keywordsname{Palavras-chave}}}{}
+
+\newcommand\paperTitle[1]{\gdef\thePaperTitle{#1}}
+\paperTitle{}
+
+\newcommand\bibFiles[1]{\gdef\theBibFiles{#1}}
+\bibFiles{}
+
+% --- Authors ---------------------------------------------------------------
+% \addAuthor{name}{affiliation}{email}
+% Frames iterate with \forEachAuthor[separator]{body}; inside body:
+%   \authorName \authorAffil \authorEmail \authorIndex
+% Assignments are global because separators like \and close the
+% tabular cell (a TeX group) that \maketitle wraps around authors.
+\newcount\tf@nauthors
+\newcount\tf@i
+\gdef\tf@pdfauthors{}
+
+\newcommand\addAuthor[3]{%
+  \global\advance\tf@nauthors 1
+  \expandafter\gdef\csname tf@a@name@\the\tf@nauthors\endcsname{#1}%
+  \expandafter\gdef\csname tf@a@affil@\the\tf@nauthors\endcsname{#2}%
+  \expandafter\gdef\csname tf@a@email@\the\tf@nauthors\endcsname{#3}%
+  \ifnum\tf@nauthors>1 \g@addto@macro\tf@pdfauthors{, }\fi
+  \g@addto@macro\tf@pdfauthors{#1}}
+
+\newcommand\authorCount{\the\tf@nauthors}
+
+\NewDocumentCommand\forEachAuthor{O{} +m}{%
+  \global\tf@i=0
+  \gdef\tf@sep{#1}%
+  \gdef\tf@body{#2}%
+  \tf@nextauthor}
+
+\newcommand\tf@nextauthor{%
+  \ifnum\tf@i<\tf@nauthors
+    \global\advance\tf@i 1
+    \xdef\authorIndex{\the\tf@i}%
+    \tf@getfield\authorName {tf@a@name@\authorIndex}%
+    \tf@getfield\authorAffil{tf@a@affil@\authorIndex}%
+    \tf@getfield\authorEmail{tf@a@email@\authorIndex}%
+    \expandafter\tf@runauthor
+  \fi}
+
+\newcommand\tf@runauthor{%
+  \ifnum\tf@i>1 \expandafter\tf@sep\fi
+  \tf@body
+  \tf@nextauthor}
+
+% --- Abstracts and keywords ------------------------------------------------
+% \paperAbstract{language}{text}   \paperKeywords{language}{a, b, c}
+% Frames iterate with \forEachAbstract{body} (main language first);
+%   inside: \abstractLanguage \abstractText \abstractKeywords
+\gdef\tf@abslangs{}
+
+\newcommand\tf@addlang[1]{%
+  \@expandtwoargs\in@{,#1,}{,\tf@abslangs,}%
+  \ifin@\else
+    \ifx\tf@abslangs\empty
+      \gdef\tf@abslangs{#1}%
+    \else
+      \xdef\tf@abslangs{\tf@abslangs,#1}%
+    \fi
+  \fi}
+
+\NewDocumentCommand\paperAbstract{m +m}{%
+  \tf@addlang{#1}\expandafter\gdef\csname tf@abs@#1\endcsname{#2}}
+\NewDocumentCommand\paperKeywords{m m}{%
+  \tf@addlang{#1}\expandafter\gdef\csname tf@kw@#1\endcsname{#2}}
+
+\NewDocumentCommand\forEachAbstract{+m}{%
+  \gdef\tf@absbody{#1}%
+  \@expandtwoargs\in@{,\tf@lang,}{,\tf@abslangs,}%
+  \ifin@ \expandafter\tf@runabstract\expandafter{\tf@lang}\fi
+  \@for\tf@l:=\tf@abslangs\do{%
+    \ifx\tf@l\tf@lang\else\expandafter\tf@runabstract\expandafter{\tf@l}\fi}}
+
+\newcommand\tf@runabstract[1]{%
+  \gdef\abstractLanguage{#1}%
+  \tf@getfield\abstractText    {tf@abs@#1}%
+  \tf@getfield\abstractKeywords{tf@kw@#1}%
+  \tf@absbody}
+
+% --- PDF properties --------------------------------------------------------
+\AtBeginDocument{%
+  \hypersetup{pdftitle={\thePaperTitle}, pdfauthor={\tf@pdfauthors}}}
 
 \endinput

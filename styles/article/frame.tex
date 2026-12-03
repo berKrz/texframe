@@ -2,13 +2,42 @@
 
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+\usepackage[brazilian,english]{babel}
+\usepackage[round]{natbib}
 
 % Load last: brings hyperref and cleveref
 \usepackage[capitalise,noabbrev]{texframe}
 \setbaselevel{section}
 \hypersetup{hidelinks}
+\renewcommand\tcite{\citet}
+\renewcommand\cite{\citep} % \cite is parenthetical
+
 \input{macros}
+\input{metadata}
+
+\title{\thePaperTitle}
+\author{%
+  \forEachAuthor[\and]{%
+    \authorName
+    \ifFieldEmpty\authorAffil{}{\\ \authorAffil}%
+    \ifFieldEmpty\authorEmail{}{\\ \texttt{\authorEmail}}}}
+\date{}
 
 \begin{document}
+\maketitle
+
+\forEachAbstract{%
+  \begin{otherlanguage}{\abstractLanguage}
+  \begin{abstract}
+    \abstractText
+    \ifFieldEmpty\abstractKeywords{}{%
+      \par\medskip\noindent\textbf{\keywordsname:} \abstractKeywords}
+  \end{abstract}
+  \end{otherlanguage}}
+
 \input{sections/_order}
+
+\ifFieldEmpty\theBibFiles{}{%
+  \bibliographystyle{plainnat}
+  \bibliography{\theBibFiles}}
 \end{document}
