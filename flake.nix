@@ -26,6 +26,8 @@
               babel-portuges
               hyphen-portuguese
               siunitx
+              booktabs
+              adjustbox
             ]
           );
         in

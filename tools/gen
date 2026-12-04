@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 export TEXFRAME_GENERATED="$PWD/paper/generated"
-mkdir -p "$TEXFRAME_GENERATED/values"
+mkdir -p "$TEXFRAME_GENERATED/values" "$TEXFRAME_GENERATED/tables"
 shopt -s nullglob
 
 for f in code/gen/*; do
@@ -26,3 +26,4 @@ for f in code/gen/*; do
 done
 
 tools/texvals
+tools/textables

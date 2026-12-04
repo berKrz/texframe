@@ -13,6 +13,8 @@
 
 \RequirePackage{xcolor}
 \RequirePackage{siunitx}
+\RequirePackage{booktabs}
+\RequirePackage{adjustbox}
 \RequirePackage{hyperref}
 \RequirePackage{cleveref}
 
@@ -207,9 +209,10 @@
   \if n\csname tf@vt@#1\endcsname
     \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
 
-\newcommand\tf@missing[1]{%
-  \PackageWarning{texframe}{Value `\detokenize{#1}' undefined}%
-  \textcolor{red}{\textbf{??\detokenize{#1}??}}}
+% #1 kind (Value, Table, ...), #2 key
+\newcommand\tf@missing[2][Value]{%
+  \PackageWarning{texframe}{#1 `\detokenize{#2}' undefined}%
+  \textcolor{red}{\textbf{??\detokenize{#2}??}}}
 
 % #1 command (e.g. \num[opts]), #2 number; calls #1 with #2 fully expanded
 \newcommand\tf@callnum[2]{%
@@ -241,5 +244,101 @@
   \addto\extrasbrazilian{\sisetup{output-decimal-marker={,}}}}{}
 
 \InputIfFileExists{generated/values}{}{}
+
+% ---------------------------------------------------------------------------
+% Generated tables: tools/textables turns generated/tables/NAME.csv into
+% generated/tables/NAME.tex, which \genTable{NAME} typesets as a booktabs
+% tabular; captions and labels stay in the paper:
+%   \begin{table}
+%     \caption{...}\label{tab:acc}
+%     \genTable[head = {Model & $F_1$ & Accuracy}]{acc}
+%   \end{table}
+% A table wider than the text is shrunk to fit; narrower tables keep their
+% natural size. Prefer a smaller font over shrinking when you can: shrunk
+% tables end up with a font size that matches nothing else in the paper.
+% Options:
+%   head = {a & b & c}  replace the CSV header (raw LaTeX; cells are
+%                       braced automatically so S columns accept text)
+%   spec = {l S S}      replace the generated column spec
+%   font = \small       font size (or any declaration) for this table
+%   fit  = false        never shrink, even if the table overflows
+%   anything else       passed to \sisetup for this table only
+% ---------------------------------------------------------------------------
+\ExplSyntaxOn
+\tl_new:N \l__tf_table_spec_tl
+\tl_new:N \l__tf_table_head_tl
+\tl_new:N \l__tf_table_body_tl
+\tl_new:N \l__tf_table_userhead_tl
+\tl_new:N \l__tf_table_userspec_tl
+\tl_new:N \l__tf_table_si_tl
+\tl_new:N \l__tf_table_font_tl
+\bool_new:N \l__tf_table_fit_bool
+\seq_new:N \l__tf_table_cells_seq
+\seq_new:N \l__tf_table_wrapped_seq
+
+\keys_define:nn { texframe/table }
+  {
+    head .tl_set:N = \l__tf_table_userhead_tl ,
+    spec .tl_set:N = \l__tf_table_userspec_tl ,
+    font .tl_set:N = \l__tf_table_font_tl ,
+    fit  .bool_set:N = \l__tf_table_fit_bool ,
+    unknown .code:n =
+      { \tl_put_right:Nx \l__tf_table_si_tl { \l_keys_key_str = \exp_not:n {#1} , } } ,
+  }
+
+% Used by the generated fragments
+\NewDocumentCommand \tfTableSpec { m } { \tl_set:Nn \l__tf_table_spec_tl {#1} }
+\NewDocumentCommand \tfTableHead { m } { \tl_set:Nn \l__tf_table_head_tl {#1} }
+\NewDocumentCommand \tfTableBody { +m } { \tl_set:Nn \l__tf_table_body_tl {#1} }
+
+\NewDocumentCommand \genTable { O{} m }
+  {
+    \group_begin:
+      \tl_clear:N \l__tf_table_userhead_tl
+      \tl_clear:N \l__tf_table_userspec_tl
+      \tl_clear:N \l__tf_table_si_tl
+      \tl_clear:N \l__tf_table_font_tl
+      \bool_set_true:N \l__tf_table_fit_bool
+      \keys_set:nn { texframe/table } {#1}
+      \file_if_exist:nTF { generated/tables/#2.tex }
+        {
+          \file_input:n { generated/tables/#2.tex }
+          \__tf_table_typeset:
+        }
+        { \tf@missing [ Table ] {#2} }
+    \group_end:
+  }
+
+\cs_new_protected:Npn \__tf_table_typeset:
+  {
+    \exp_args:NV \sisetup \l__tf_table_si_tl
+    \tl_if_empty:NF \l__tf_table_userspec_tl
+      { \tl_set_eq:NN \l__tf_table_spec_tl \l__tf_table_userspec_tl }
+    \tl_if_empty:NF \l__tf_table_userhead_tl
+      {
+        \seq_set_split:NnV \l__tf_table_cells_seq { & } \l__tf_table_userhead_tl
+        \seq_clear:N \l__tf_table_wrapped_seq
+        \seq_map_inline:Nn \l__tf_table_cells_seq
+          { \seq_put_right:Nn \l__tf_table_wrapped_seq { {##1} } }
+        \tl_set:Nx \l__tf_table_head_tl { \seq_use:Nn \l__tf_table_wrapped_seq { & } }
+      }
+    \l__tf_table_font_tl
+    % Assemble the whole tabular first, so every & sits at the top level
+    % when the alignment is read
+    \tl_set:Nx \l_tmpa_tl
+      {
+        \exp_not:N \begin{tabular} { \exp_not:V \l__tf_table_spec_tl }
+        \exp_not:N \toprule
+        \exp_not:V \l__tf_table_head_tl \exp_not:N \\
+        \exp_not:N \midrule
+        \exp_not:V \l__tf_table_body_tl
+        \exp_not:N \bottomrule
+        \exp_not:N \end{tabular}
+      }
+    \bool_if:NTF \l__tf_table_fit_bool
+      { \exp_args:NnV \adjustbox { max~width = \linewidth } \l_tmpa_tl }
+      { \tl_use:N \l_tmpa_tl }
+  }
+\ExplSyntaxOff
 
 \endinput

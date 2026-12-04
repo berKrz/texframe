@@ -7,3 +7,6 @@
 
 # Generated on every build from sections/NN-*.tex
 paper/sections/_order.tex
+
+# Python
+__pycache__/
