@@ -70,18 +70,23 @@
 % ---------------------------------------------------------------------------
 % Utilities
 % ---------------------------------------------------------------------------
-% \ifFieldEmpty{\macro}{if empty}{if not}
+% \ifFieldEmpty{field}{if empty}{if not}
+% The field may be a macro (\authorAffil, \thePaperInstitution) or text
 % The conditional is closed before either branch runs, so branches may
-% safely contain \\ or \and (needed inside \maketitle)
-\newcommand\ifFieldEmpty[1]{%
-  \ifx#1\empty\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+% safely contain \\ or \and (needed inside \maketitle); protected, so it
+% is not decided too early when a class expands its arguments
+\protected\def\ifFieldEmpty#1{%
+  \if\relax\detokenize\expandafter{#1}\relax
+    \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
 
-% Copies a stored field into #1, or \empty when it was never set
+% Copies a stored field into #1 (empty when it was never set);
+% #1 is made \protected so it survives classes that expand their arguments
 \newcommand\tf@getfield[2]{%
   \ifcsname #2\endcsname
-    \global\expandafter\let\expandafter#1\csname #2\endcsname
+    \protected\xdef#1{%
+      \unexpanded\expandafter\expandafter\expandafter{\csname #2\endcsname}}%
   \else
-    \global\let#1\empty
+    \protected\gdef#1{}%
   \fi}
 
 % ---------------------------------------------------------------------------
@@ -134,11 +139,18 @@
 % \addAuthor{name}{affiliation}{email}
 % Frames iterate with \forEachAuthor[separator]{body}; inside body:
 %   \authorName \authorAffil \authorEmail \authorIndex
-% Assignments are global because separators like \and close the
-% tabular cell (a TeX group) that \maketitle wraps around authors.
+% The loop builds the whole result first, replacing those names with each
+% author's actual values, and only then typesets it, so the fields work
+% where text is used later (e.g. \thanks footnotes), separators like \and
+% may close groups, and classes that expand their arguments (abnTeX2's
+% \autor) don't break it
 \newcount\tf@nauthors
-\newcount\tf@i
 \gdef\tf@pdfauthors{}
+% Placeholders, only meaningful inside \forEachAuthor
+\protected\def\authorName{}
+\protected\def\authorAffil{}
+\protected\def\authorEmail{}
+\protected\def\authorIndex{}
 
 \newcommand\addAuthor[3]{%
   \global\advance\tf@nauthors 1
@@ -150,26 +162,50 @@
 
 \newcommand\authorCount{\the\tf@nauthors}
 
-\NewDocumentCommand\forEachAuthor{O{} +m}{%
-  \global\tf@i=0
-  \gdef\tf@sep{#1}%
-  \gdef\tf@body{#2}%
-  \tf@nextauthor}
+\ExplSyntaxOn
+\tl_new:N \l__tf_author_out_tl
+\tl_new:N \l__tf_author_one_tl
+\tl_new:N \l__tf_author_value_tl
+\regex_const:Nn \c__tf_author_index_regex { \c{authorIndex} }
 
-\newcommand\tf@nextauthor{%
-  \ifnum\tf@i<\tf@nauthors
-    \global\advance\tf@i 1
-    \xdef\authorIndex{\the\tf@i}%
-    \tf@getfield\authorName {tf@a@name@\authorIndex}%
-    \tf@getfield\authorAffil{tf@a@affil@\authorIndex}%
-    \tf@getfield\authorEmail{tf@a@email@\authorIndex}%
-    \expandafter\tf@runauthor
-  \fi}
+\NewDocumentCommand \forEachAuthor { O{} +m }
+  {
+    \tl_clear:N \l__tf_author_out_tl
+    \int_step_inline:nn { \tf@nauthors }
+      {
+        \int_compare:nNnT {##1} > { 1 }
+          { \tl_put_right:Nn \l__tf_author_out_tl {#1} }
+        \tl_set:Nn \l__tf_author_one_tl {#2}
+        \__tf_author_fill:nn { authorName  } { tf@a@name@  ##1 }
+        \__tf_author_fill:nn { authorAffil } { tf@a@affil@ ##1 }
+        \__tf_author_fill:nn { authorEmail } { tf@a@email@ ##1 }
+        \tl_set:Nn \l__tf_author_value_tl {##1}
+        \regex_replace_all:NnN \c__tf_author_index_regex
+          { \u{l__tf_author_value_tl} } \l__tf_author_one_tl
+        \tl_put_right:NV \l__tf_author_out_tl \l__tf_author_one_tl
+      }
+    \tl_use:N \l__tf_author_out_tl
+  }
 
-\newcommand\tf@runauthor{%
-  \ifnum\tf@i>1 \expandafter\tf@sep\fi
-  \tf@body
-  \tf@nextauthor}
+% Replaces the field \#1, at any brace depth in the current author's body,
+% with the stored value of #2
+%
+% Right after \ifFieldEmpty the value is  braced (it is that command's argument);
+% elsewhere it is inserted as is, so a value like "UEPG\\Ponta Grossa"
+% still breaks lines inside \maketitle
+\cs_new_protected:Npn \__tf_author_fill:nn #1#2
+  {
+    \tl_set:Nv \l__tf_author_value_tl {#2}
+    \regex_replace_all:nnN { \c{ifFieldEmpty} \c{#1} }
+      { \c{ifFieldEmpty} \cB\{ \u{l__tf_author_value_tl} \cE\} }
+      \l__tf_author_one_tl
+    \regex_replace_all:nnN { \c{#1} } { \u{l__tf_author_value_tl} }
+      \l__tf_author_one_tl
+  }
+\ExplSyntaxOff
+
+% Author names joined by a separator (default ", ")
+\NewDocumentCommand\authorNames{O{, }}{\forEachAuthor[#1]{\authorName}}
 
 % --- Abstracts and keywords ------------------------------------------------
 % \paperAbstract{language}{text}   \paperKeywords{language}{a, b, c}
