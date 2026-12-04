@@ -120,7 +120,7 @@
       \expandafter\addto\expandafter\extrasbrazil\expandafter{\extrasbrazilian}%
     \fi
   \fi\fi
-  \tf@setbabelname\tf@bbllang{\tf@lang}%
+  \expandafter\tf@setbabelname\expandafter\tf@bbllang\expandafter{\tf@lang}%
   \selectlanguage{\tf@bbllang}}{}}
 
 \providecommand\keywordsname{Keywords}
@@ -132,8 +132,29 @@
 \newcommand\paperTitle[1]{\gdef\thePaperTitle{#1}}
 \paperTitle{}
 
+% Title translated to the other language (e.g. English for a Portuguese
+% paper), for styles that print both
+\newcommand\paperTranslatedTitle[1]{\gdef\thePaperTranslatedTitle{#1}}
+\paperTranslatedTitle{}
+
 \newcommand\bibFiles[1]{\gdef\theBibFiles{#1}}
 \bibFiles{}
+
+% Used by thesis frames (cover and title page); article frames may ignore them
+\newcommand\paperInstitution[1]{\gdef\thePaperInstitution{#1}}
+\paperInstitution{}
+\newcommand\paperPlace[1]{\gdef\thePaperPlace{#1}}
+\paperPlace{}
+\newcommand\paperYear[1]{\gdef\thePaperYear{#1}}
+\paperYear{\the\year}
+\newcommand\advisor[1]{\gdef\theAdvisor{#1}}
+\advisor{}
+\newcommand\coadvisor[1]{\gdef\theCoadvisor{#1}}
+\coadvisor{}
+% Nature of the work, printed on the title page, e.g. "Trabalho de Conclusão
+% de Curso apresentado ... para obtenção do título de Bacharel em ..."
+\newcommand\thesisPurpose[1]{\gdef\theThesisPurpose{#1}}
+\thesisPurpose{}
 
 % --- Authors ---------------------------------------------------------------
 % \addAuthor{name}{affiliation}{email}
