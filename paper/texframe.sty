@@ -62,10 +62,10 @@
 % ---------------------------------------------------------------------------
 % Citations
 %   \cite{key}   parenthetical, works everywhere
-%   \tcite{key}  textual ("Silva (2020) showed..."), fallback to plain \cite
-%                Frames \renewcommand it after loading this package
+%   \textcite{key}  textual ("Silva (2020) showed..."), fallback to plain
+%                   \cite; frames \renewcommand it after loading this package
 % ---------------------------------------------------------------------------
-\newcommand\tcite{\cite}
+\newcommand\textcite{\cite}
 
 % ---------------------------------------------------------------------------
 % Utilities
@@ -270,9 +270,10 @@
 % ---------------------------------------------------------------------------
 % Generated values: tools/texvals.py turns generated/values/*.json into
 % generated/values.tex, loaded below
-%   \val[siunitx options]{key}  numbers go through \num; text prints as-is
-%   \pct[siunitx options]{key}  number x 100 as a percentage, 1 decimal
-%                               by default
+%   \genValue[siunitx options]{key}    numbers go through \num; text
+%                                      prints as-is
+%   \genPercent[siunitx options]{key}  number x 100 as a percentage,
+%                                      1 decimal by default
 %
 % A missing key prints ??key?? in red and emits a warning (like an
 % undefined \ref)
@@ -308,20 +309,20 @@
   \edef\tf@tmp{{#2}}%
   \expandafter\tf@cmd\tf@tmp}
 
-\NewDocumentCommand\val{O{} m}{%
+\NewDocumentCommand\genValue{O{} m}{%
   \tf@ifval{#2}
     {\tf@show{\tf@ifnum{#2}
       {\tf@callnum{\num[#1]}{\csname tf@v@#2\endcsname}}
       {\csname tf@v@#2\endcsname}}}
     {\tf@missing{#2}}}
 
-\NewDocumentCommand\pct{O{} m}{%
+\NewDocumentCommand\genPercent{O{} m}{%
   \tf@ifval{#2}
     {\tf@ifnum{#2}
       {\tf@show{%
         \tf@callnum{\tf@pctnum{#1}}{\fpeval{\csname tf@v@#2\endcsname*100}}}}
-      {\PackageError{texframe}{\string\pct: value `\detokenize{#2}' is not
-        a number}{\string\pct\space only works on numeric values.}}}
+      {\PackageError{texframe}{\string\genPercent: value `\detokenize{#2}' is
+        not a number}{\string\genPercent\space only works on numeric values.}}}
     {\tf@missing{#2}}}
 \newcommand\tf@pctnum[2]{\num[round-mode=places,round-precision=1,#1]{#2}\%}
 
