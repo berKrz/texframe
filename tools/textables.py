@@ -78,7 +78,7 @@ def convert(path):
         return text if numeric[col] and text else escape(text)
 
     lines = [
-        f"{MARKER}.py from {path.name}. Do not edit.",
+        f"{MARKER} from {path.name}. Do not edit.",
         f"\\tfTableSpec{{{' '.join(spec)}}}",
         "\\tfTableHead{" + " & ".join("{" + escape(h) + "}" for h in header) + "}",
         "\\tfTableBody{%",

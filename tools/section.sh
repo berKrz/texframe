@@ -96,4 +96,4 @@ case $cmd in
     *)        die "usage: tools/section.sh {new|add|renumber} ..." ;;
 esac
 
-tools/order
+tools/order.sh
