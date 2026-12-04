@@ -1,2 +1,3 @@
 use flake
 export TEXFRAME_GENERATED="$PWD/paper/generated"
+export PYTHONPATH="$PWD/tools${PYTHONPATH:+:$PYTHONPATH}"

@@ -35,7 +35,7 @@
           default = pkgs.mkShell {
             packages = [
               tex
-              pkgs.python3
+              (pkgs.python3.withPackages (ps: [ ps.matplotlib ]))
               pkgs.just
             ];
           };

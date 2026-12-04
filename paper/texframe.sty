@@ -15,6 +15,7 @@
 \RequirePackage{siunitx}
 \RequirePackage{booktabs}
 \RequirePackage{adjustbox}
+\RequirePackage{graphicx}
 \RequirePackage{hyperref}
 \RequirePackage{cleveref}
 
@@ -340,5 +341,39 @@
       { \tl_use:N \l_tmpa_tl }
   }
 \ExplSyntaxOff
+
+% ---------------------------------------------------------------------------
+% Generated figures: generators save PDFs to generated/figures/ with the
+% Python helper tools/texframe.py, which sizes them from the layout below
+%   \genFigure{NAME}           include generated/figures/NAME.pdf at its
+%                              natural size (it was drawn at its final size)
+%   \genFigure[opts]{NAME}     options go to \includegraphics
+% A missing figure prints ??NAME?? in red and emits a warning
+%
+% Layout: every build writes layout.json to the build folder (text and
+% column widths, font size, font family) so figures match the page
+% Frames declare the font family with \figureFont{...}:
+%   computer-modern (default) | times | sans
+% ---------------------------------------------------------------------------
+\newcommand*\figureFont[1]{\gdef\tf@figfont{#1}}
+\figureFont{computer-modern}
+
+\NewDocumentCommand\genFigure{O{} m}{%
+  \IfFileExists{generated/figures/#2.pdf}
+    {\includegraphics[#1]{generated/figures/#2.pdf}}
+    {\tf@missing[Figure]{#2}}}
+
+% Captured now, while " is still an ordinary character (babel's Portuguese
+% makes it active later)
+\edef\tf@q{\string"}
+\newwrite\tf@layout
+\AtBeginDocument{%
+  \immediate\openout\tf@layout=layout.json
+  \immediate\write\tf@layout{{%
+    \tf@q textwidth_pt\tf@q: \strip@pt\textwidth, %
+    \tf@q columnwidth_pt\tf@q: \strip@pt\columnwidth, %
+    \tf@q fontsize_pt\tf@q: \f@size, %
+    \tf@q font\tf@q: \tf@q\tf@figfont\tf@q}}%
+  \immediate\closeout\tf@layout}
 
 \endinput

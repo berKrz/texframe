@@ -3,12 +3,14 @@
 # then converts generated values for LaTeX
 #
 # Generators get the output folder in $TEXFRAME_GENERATED,
-# so they never need to hardcode paths
+# so they never need to hardcode paths, and tools/ on PYTHONPATH,
+# so Python generators can `import texframe`
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 export TEXFRAME_GENERATED="$PWD/paper/generated"
-mkdir -p "$TEXFRAME_GENERATED/values" "$TEXFRAME_GENERATED/tables"
+export PYTHONPATH="$PWD/tools${PYTHONPATH:+:$PYTHONPATH}"
+mkdir -p "$TEXFRAME_GENERATED"/{values,tables,figures}
 shopt -s nullglob
 
 for f in code/gen/*; do
