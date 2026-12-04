@@ -257,6 +257,7 @@
     \ifx\tf@l\tf@lang\else\expandafter\tf@runabstract\expandafter{\tf@l}\fi}}
 
 \newcommand\tf@runabstract[1]{%
+  \resetAbbreviations  % each abstract spells out abbreviations again
   \tf@setbabelname\abstractLanguage{#1}%
   \tf@getfield\abstractText    {tf@abs@#1}%
   \tf@getfield\abstractKeywords{tf@kw@#1}%
@@ -461,5 +462,99 @@
     \tf@q fontsize_pt\tf@q: \f@size, %
     \tf@q font\tf@q: \tf@q\tf@figfont\tf@q}}%
   \immediate\closeout\tf@layout}
+
+% ---------------------------------------------------------------------------
+% Abbreviations: defined in abbreviations.tex, loaded below
+%   \defineAbbr{CNN}{Convolutional Neural Network}
+% In the text:
+%   \abbr{CNN}       first use: "Convolutional Neural Network (CNN)",
+%                    then "CNN"
+%   \abbrShort{CNN}  always "CNN"
+%   \abbrLong{CNN}   always "Convolutional Neural Network"
+%   \abbrFull{CNN}   always "Convolutional Neural Network (CNN)"
+% \resetAbbreviations makes every \abbr spell out again; frames call it
+% where the main text starts, and each abstract starts fresh too
+%
+% Frames list the abbreviations used anywhere in the document, sorted:
+%   \ifHasAbbreviations{if any}{if none}
+%   \forEachAbbreviation{body}
+%     inside body: \abbreviationShort \abbreviationLong
+% Usage is recorded in the .aux file, so the list (like references) is
+% complete from the second compilation on; latexmk reruns automatically
+% ---------------------------------------------------------------------------
+\ExplSyntaxOn
+\prop_new:N \g__tf_abbr_prop
+\seq_new:N \g__tf_abbr_first_seq   % spelled out since the last reset
+\seq_new:N \g__tf_abbr_used_seq    % used in this run (written to .aux)
+\seq_new:N \g__tf_abbr_list_seq    % used in the previous run (read from .aux)
+
+\NewDocumentCommand \defineAbbr { m m } { \prop_gput:Nnn \g__tf_abbr_prop {#1} {#2} }
+
+\cs_new_protected:Npn \__tf_abbr_use:nn #1#2
+  {
+    \prop_if_in:NnTF \g__tf_abbr_prop {#1}
+      {
+        \seq_if_in:NnF \g__tf_abbr_used_seq {#1}
+          { \seq_gput_right:Nn \g__tf_abbr_used_seq {#1} }
+        #2
+      }
+      { \tf@missing [ Abbreviation ] {#1} }
+  }
+
+\NewDocumentCommand \abbrShort { m } { \__tf_abbr_use:nn {#1} {#1} }
+\NewDocumentCommand \abbrLong { m }
+  { \__tf_abbr_use:nn {#1} { \prop_item:Nn \g__tf_abbr_prop {#1} } }
+\NewDocumentCommand \abbrFull { m }
+  { \__tf_abbr_use:nn {#1} { \prop_item:Nn \g__tf_abbr_prop {#1} ~ (#1) } }
+\NewDocumentCommand \abbr { m }
+  {
+    \seq_if_in:NnTF \g__tf_abbr_first_seq {#1}
+      { \abbrShort {#1} }
+      {
+        \seq_gput_right:Nn \g__tf_abbr_first_seq {#1}
+        \abbrFull {#1}
+      }
+  }
+\NewDocumentCommand \resetAbbreviations { } { \seq_gclear:N \g__tf_abbr_first_seq }
+
+% Written to and read back from the .aux file
+\NewDocumentCommand \tfAbbrUsed { m }
+  {
+    \seq_if_in:NnF \g__tf_abbr_list_seq {#1}
+      { \seq_gput_right:Nn \g__tf_abbr_list_seq {#1} }
+  }
+\AtEndDocument
+  {
+    \legacy_if:nT { @filesw }
+      {
+        \seq_map_inline:Nn \g__tf_abbr_used_seq
+          { \iow_now:Nn \@auxout { \tfAbbrUsed {#1} } }
+      }
+  }
+
+\NewDocumentCommand \ifHasAbbreviations { +m +m }
+  { \seq_if_empty:NTF \g__tf_abbr_list_seq {#2} {#1} }
+
+\NewDocumentCommand \forEachAbbreviation { +m }
+  {
+    \seq_gsort:Nn \g__tf_abbr_list_seq
+      {
+        \str_compare:eNeTF { \str_foldcase:n {##1} } > { \str_foldcase:n {##2} }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \cs_gset_protected:Npn \__tf_abbr_body: {#1}
+    \seq_map_inline:Nn \g__tf_abbr_list_seq
+      {
+        \prop_if_in:NnT \g__tf_abbr_prop {##1}
+          {
+            \tl_gset:Nn \abbreviationShort {##1}
+            \tl_gset:Nx \abbreviationLong { \prop_item:Nn \g__tf_abbr_prop {##1} }
+            \__tf_abbr_body:
+          }
+      }
+  }
+\ExplSyntaxOff
+
+\InputIfFileExists{abbreviations}{}{}
 
 \endinput
