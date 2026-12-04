@@ -1,0 +1,107 @@
+% abnTeX2 thesis frame: TCC, dissertation or thesis following ABNT
+% (NBR 14724), with author-date citations (NBR 10520)
+%
+% Front matter: cover (Capa), title page (Folha de Rosto), abstracts, then,
+% only when the document has them, lists of figures, tables and
+% abbreviations, then the table of contents
+\documentclass[12pt,openright,oneside,a4paper,english,brazil]{abntex2}
+
+\usepackage[T1]{fontenc}
+
+% Font: keep one line (figures follow automatically)
+\usepackage{lmodern}                                          % Latin Modern
+% \usepackage{newtxtext,newtxmath}                            % Times
+% \usepackage{helvet}\renewcommand\familydefault{\sfdefault}  % Arial-like
+
+\usepackage[alf]{abntex2cite}
+
+% Load last: brings hyperref and cleveref
+\usepackage[noabbrev]{texframe}
+\setbaselevel{chapter}
+\hypersetup{hidelinks}
+\renewcommand\tcite{\citeonline}  % \cite is already parenthetical
+
+% abnTeX2 switches its own names to English but never back, so a Portuguese
+% abstract in an English thesis would still be titled "Abstract"
+\addto\captionsbrazil{%
+  \renewcommand{\resumoname}{Resumo}%
+  \renewcommand{\folhaderostoname}{Folha de rosto}%
+  \renewcommand{\orientadorname}{Orientador:}%
+  \renewcommand{\coorientadorname}{Coorientador:}%
+  \renewcommand{\listadesiglasname}{Lista de abreviaturas e siglas}}
+
+\input{macros}
+\input{metadata}
+
+\titulo{\thePaperTitle}
+\autor{\authorNames[\\]}
+\instituicao{\thePaperInstitution}
+\local{\thePaperPlace}
+\data{\thePaperYear}
+\orientador{\theAdvisor}
+\coorientador{\theCoadvisor}
+\preambulo{\theThesisPurpose}
+
+% Cover (NBR 14724): institution (optional), author, title, place, year
+% abnTeX2's default cover has no institution, so it is redrawn here
+\renewcommand{\imprimircapa}{%
+  \begin{capa}%
+    \center
+    \ifFieldEmpty\thePaperInstitution{}{%
+      {\ABNTEXchapterfont\large\thePaperInstitution}\vspace*{2cm}}%
+
+    {\ABNTEXchapterfont\large\imprimirautor}
+
+    \vfill
+    \begin{center}
+      \ABNTEXchapterfont\bfseries\LARGE\imprimirtitulo
+    \end{center}
+    \vfill
+
+    \large\imprimirlocal
+
+    \large\imprimirdata
+
+    \vspace*{1cm}
+  \end{capa}}
+
+\begin{document}
+
+\pretextual
+\imprimircapa
+\imprimirfolhaderosto
+
+\forEachAbstract{%
+  \begin{otherlanguage}{\abstractLanguage}
+  \begin{resumo}
+    \abstractText
+    \ifFieldEmpty\abstractKeywords{}{%
+      \par\vspace{\onelineskip}\noindent\textbf{\keywordsname:} \abstractKeywords.}
+  \end{resumo}
+  \end{otherlanguage}}
+
+\ifHasFigures{%
+  \pdfbookmark[0]{\listfigurename}{lof}
+  \listoffigures*
+  \cleardoublepage}{}
+\ifHasTables{%
+  \pdfbookmark[0]{\listtablename}{lot}
+  \listoftables*
+  \cleardoublepage}{}
+\ifHasAbbreviations{%
+  \begin{siglas}
+    \forEachAbbreviation{\item[\abbreviationShort] \abbreviationLong}
+  \end{siglas}}{}
+
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+\textual
+\resetAbbreviations  % the main text spells abbreviations out again
+\input{sections/_order}
+
+\postextual
+\ifFieldEmpty\theBibFiles{}{\bibliography{\theBibFiles}}
+
+\end{document}

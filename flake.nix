@@ -29,6 +29,15 @@
               booktabs
               adjustbox
 
+              abntex2
+              # abnTeX2's own dependencies, which nixpkgs doesn't pull in
+              enumitem
+              ifoddpage
+              relsize
+              translations
+              varwidth
+              setspace
+
               newtx
               # newtx's own dependencies, which nixpkgs doesn't pull in
               xstring

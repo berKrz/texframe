@@ -36,6 +36,6 @@ section-renumber:
 gen:
     tools/gen.sh
 
-# List styles (* marks the active one), or switch to one: just style abntex2-thesis
+# List styles (* marks the active one), or switch to one: just style thesis
 style *name:
     tools/style.sh {{ name }}
