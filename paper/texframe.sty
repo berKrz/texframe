@@ -8,6 +8,9 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{texframe}[2026/12/03 texframe semantic layer]
 
+% cleveref only loads reference names ("Section"/"seção") for languages
+% it is told about
+\PassOptionsToPackage{english,brazilian}{cleveref}
 \DeclareOption*{\PassOptionsToPackage{\CurrentOption}{cleveref}}
 \ProcessOptions\relax
 
@@ -88,12 +91,38 @@
 % ---------------------------------------------------------------------------
 \newcommand*\mainLanguage[1]{\gdef\tf@lang{#1}}
 \mainLanguage{english}
-\AtBeginDocument{\@ifpackageloaded{babel}{\selectlanguage{\tf@lang}}{}}
+
+% Metadata always says "brazilian", but some classes load babel's Portuguese
+% under the name "brazil" (abnTeX2)
+%
+% \tf@setbabelname sets #1 to whichever of the two names babel actually knows
+\def\tf@alias@brazilian{brazil}
+\def\tf@alias@brazil{brazilian}
+\newcommand\tf@setbabelname[2]{%
+  \ifcsname date#2\endcsname
+    \gdef#1{#2}%
+  \else\ifcsname tf@alias@#2\endcsname
+    \xdef#1{\csname tf@alias@#2\endcsname}%
+  \else
+    \gdef#1{#2}%
+  \fi\fi}
+
+\AtBeginDocument{\@ifpackageloaded{babel}{%
+  % When Portuguese is loaded only as "brazil", give it everything that was
+  % added to "brazilian" (cleveref's names, the decimal comma, ...)
+  \ifcsname datebrazil\endcsname\ifcsname datebrazilian\endcsname\else
+    \ifcsname extrasbrazilian\endcsname
+      \expandafter\addto\expandafter\extrasbrazil\expandafter{\extrasbrazilian}%
+    \fi
+  \fi\fi
+  \tf@setbabelname\tf@bbllang{\tf@lang}%
+  \selectlanguage{\tf@bbllang}}{}}
 
 \providecommand\keywordsname{Keywords}
 \@ifpackageloaded{babel}{%
   \addto\captionsenglish{\def\keywordsname{Keywords}}%
-  \addto\captionsbrazilian{\def\keywordsname{Palavras-chave}}}{}
+  \addto\captionsbrazilian{\def\keywordsname{Palavras-chave}}%
+  \addto\captionsbrazil{\def\keywordsname{Palavras-chave}}}{}
 
 \newcommand\paperTitle[1]{\gdef\thePaperTitle{#1}}
 \paperTitle{}
@@ -171,7 +200,7 @@
     \ifx\tf@l\tf@lang\else\expandafter\tf@runabstract\expandafter{\tf@l}\fi}}
 
 \newcommand\tf@runabstract[1]{%
-  \gdef\abstractLanguage{#1}%
+  \tf@setbabelname\abstractLanguage{#1}%
   \tf@getfield\abstractText    {tf@abs@#1}%
   \tf@getfield\abstractKeywords{tf@kw@#1}%
   \tf@absbody}
