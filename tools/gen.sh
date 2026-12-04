@@ -25,5 +25,5 @@ for f in code/gen/*; do
     "$f"
 done
 
-tools/texvals
-tools/textables
+tools/texvals.py
+tools/textables.py

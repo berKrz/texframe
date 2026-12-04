@@ -1,4 +1,4 @@
-"""Helpers shared by tools/texvals and tools/textables."""
+"""Helpers shared by tools/texvals.py and tools/textables.py."""
 import sys
 from pathlib import Path
 

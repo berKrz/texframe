@@ -180,7 +180,7 @@
   \hypersetup{pdftitle={\thePaperTitle}, pdfauthor={\tf@pdfauthors}}}
 
 % ---------------------------------------------------------------------------
-% Generated values: tools/texvals turns generated/values/*.json into
+% Generated values: tools/texvals.py turns generated/values/*.json into
 % generated/values.tex, loaded below
 %   \val[siunitx options]{key}  numbers go through \num; text prints as-is
 %   \pct[siunitx options]{key}  number x 100 as a percentage, 1 decimal
@@ -246,7 +246,7 @@
 \InputIfFileExists{generated/values}{}{}
 
 % ---------------------------------------------------------------------------
-% Generated tables: tools/textables turns generated/tables/NAME.csv into
+% Generated tables: tools/textables.py turns generated/tables/NAME.csv into
 % generated/tables/NAME.tex, which \genTable{NAME} typesets as a booktabs
 % tabular; captions and labels stay in the paper:
 %   \begin{table}

@@ -2,7 +2,7 @@
 @default_files = ('paper/main.tex');
 
 # Regenerate the section order before compiling
-system('tools/order') == 0 or die "tools/order failed\n";
+system('tools/order.sh') == 0 or die "tools/order.sh failed\n";
 
 # cd into paper/ before compiling, so \input paths are relative to paper/
 $do_cd   = 1;

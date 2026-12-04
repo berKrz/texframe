@@ -93,7 +93,7 @@ case $cmd in
     new)      cmd_new "$@" ;;
     add)      cmd_add "$@" ;;
     renumber) cmd_renumber "$@" ;;
-    *)        die "usage: tools/section {new|add|renumber} ..." ;;
+    *)        die "usage: tools/section.sh {new|add|renumber} ..." ;;
 esac
 
 tools/order
