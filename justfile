@@ -35,3 +35,7 @@ section-renumber:
 # Run code/gen/ generators in order, then convert their values for LaTeX
 gen:
     tools/gen.sh
+
+# List styles (* marks the active one), or switch to one: just style abntex2-thesis
+style *name:
+    tools/style.sh {{ name }}
