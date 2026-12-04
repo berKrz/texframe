@@ -557,4 +557,28 @@
 
 \InputIfFileExists{abbreviations}{}{}
 
+% ---------------------------------------------------------------------------
+% Whether the document has figures or tables, so frames can skip empty
+% lists: \ifHasFigures{if any}{if none}, \ifHasTables{if any}{if none}
+% Like the list of abbreviations, this is known from the previous
+% compilation (recorded in the .aux file)
+% ---------------------------------------------------------------------------
+\newif\iftf@usedfig
+\newif\iftf@usedtab
+\AddToHook{env/figure/begin}{\global\tf@usedfigtrue}
+\AddToHook{env/figure*/begin}{\global\tf@usedfigtrue}
+\AddToHook{env/table/begin}{\global\tf@usedtabtrue}
+\AddToHook{env/table*/begin}{\global\tf@usedtabtrue}
+\AtEndDocument{%
+  \if@filesw
+    \iftf@usedfig\immediate\write\@auxout{\string\tfHasFigures}\fi
+    \iftf@usedtab\immediate\write\@auxout{\string\tfHasTables}\fi
+  \fi}
+\newcommand\tfHasFigures{\global\let\tf@hasfig\relax}
+\newcommand\tfHasTables{\global\let\tf@hastab\relax}
+\newcommand\ifHasFigures{%
+  \ifdefined\tf@hasfig\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+\newcommand\ifHasTables{%
+  \ifdefined\tf@hastab\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+
 \endinput
