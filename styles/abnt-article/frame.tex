@@ -1,0 +1,59 @@
+% abnTeX2 article frame: article following ABNT (NBR 6022), with
+% author-date citations (NBR 10520)
+\documentclass[article,12pt,oneside,a4paper,english,brazil]{abntex2}
+
+\usepackage[T1]{fontenc}
+
+% Font: keep one line (figures follow automatically)
+\usepackage{lmodern}                                          % Latin Modern
+% \usepackage{newtxtext,newtxmath}                            % Times
+% \usepackage{helvet}\renewcommand\familydefault{\sfdefault}  % Arial-like
+
+\usepackage[alf]{abntex2cite}
+
+% Load last: brings hyperref and cleveref
+\usepackage[noabbrev]{texframe}
+\setbaselevel{section}
+\hypersetup{hidelinks}
+\renewcommand\tcite{\citeonline}  % \cite is already parenthetical
+
+% abnTeX2 switches its own names to English but never back, so a Portuguese
+% abstract in an English article would still be titled "Abstract"
+\addto\captionsbrazil{\renewcommand{\resumoname}{Resumo}}
+
+\input{macros}
+\input{metadata}
+
+\titulo{\thePaperTitle}
+\tituloestrangeiro{\thePaperTranslatedTitle}
+% Affiliation and email go in a footnote, as in abnTeX2's article model
+\autor{%
+  \forEachAuthor[\and]{%
+    \authorName
+    \ifFieldEmpty\authorAffil
+      {\ifFieldEmpty\authorEmail{}{\thanks{\authorEmail}}}
+      {\thanks{\authorAffil\ifFieldEmpty\authorEmail{}{. \authorEmail}}}}}
+\local{\thePaperPlace}
+\data{\thePaperYear}
+
+\begin{document}
+
+\maketitle
+
+\forEachAbstract{%
+  \begin{otherlanguage}{\abstractLanguage}
+  \begin{resumoumacoluna}
+    \abstractText
+    \ifFieldEmpty\abstractKeywords{}{%
+      \par\vspace{\onelineskip}\noindent\textbf{\keywordsname:} \abstractKeywords.}
+  \end{resumoumacoluna}
+  \end{otherlanguage}}
+
+\textual
+\resetAbbreviations  % the main text spells abbreviations out again
+\input{sections/_order}
+
+\postextual
+\ifFieldEmpty\theBibFiles{}{\bibliography{\theBibFiles}}
+
+\end{document}
