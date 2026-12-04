@@ -28,6 +28,22 @@
               siunitx
               booktabs
               adjustbox
+
+              newtx
+              # newtx's own dependencies, which nixpkgs doesn't pull in
+              xstring
+              mweights
+              fontaxes
+              carlisle
+              kastrup
+              oberdiek # provides centernot.sty
+              etextools
+              trimspaces
+              txfonts # monospaced font (txtt) newtxtext uses for \texttt
+
+              # Helvetica (the "Arial-like" font option)
+              psnfss
+              helvetic
             ]
           );
         in

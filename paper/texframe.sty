@@ -439,11 +439,25 @@
 %
 % Layout: every build writes layout.json to the build folder (text and
 % column widths, font size, font family) so figures match the page
-% Frames declare the font family with \figureFont{...}:
-%   computer-modern (default) | times | sans
+% The font family is detected from the text font the frame loads:
+%   times            newtx, mathptmx, times or txfonts loaded
+%   sans             the default family is sans-serif (e.g. helvet)
+%   computer-modern  anything else
+% \figureFont{times|sans|computer-modern} overrides the detection
 % ---------------------------------------------------------------------------
 \newcommand*\figureFont[1]{\gdef\tf@figfont{#1}}
-\figureFont{computer-modern}
+
+\newcommand\tf@detectfigfont{%
+  \ifdefined\tf@figfont\else
+    \edef\tf@fam{\familydefault}\edef\tf@sf{\sfdefault}%
+    \ifx\tf@fam\tf@sf
+      \gdef\tf@figfont{sans}%
+    \else
+      \gdef\tf@figfont{computer-modern}%
+      \@for\tf@p:={newtxtext,mathptmx,times,txfonts}\do{%
+        \@ifpackageloaded{\tf@p}{\gdef\tf@figfont{times}}{}}%
+    \fi
+  \fi}
 
 \NewDocumentCommand\genFigure{O{} m}{%
   \IfFileExists{generated/figures/#2.pdf}
@@ -455,6 +469,7 @@
 \edef\tf@q{\string"}
 \newwrite\tf@layout
 \AtBeginDocument{%
+  \tf@detectfigfont
   \immediate\openout\tf@layout=layout.json
   \immediate\write\tf@layout{{%
     \tf@q textwidth_pt\tf@q: \strip@pt\textwidth, %
