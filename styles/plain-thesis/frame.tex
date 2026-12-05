@@ -1,0 +1,117 @@
+% Plain thesis frame: standard report class, no institutional norm
+% Author-year citations (natbib + plainnat), like plain-article
+%
+% Front matter (roman page numbers): title page, abstracts, then, only when
+% the document has them, lists of figures, tables and abbreviations, then
+% the table of contents
+\documentclass[12pt,a4paper,oneside,openany]{report}
+
+\usepackage[T1]{fontenc}
+
+% Font: keep one line (figures follow automatically)
+% \usepackage{lmodern}                                        % Latin Modern
+\usepackage{newtxtext,newtxmath}                              % Times
+% \usepackage{helvet}\renewcommand\familydefault{\sfdefault}  % Arial-like
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+\usepackage[brazilian,english]{babel}
+\usepackage[round]{natbib}
+
+% Load last: brings hyperref and cleveref
+\usepackage[capitalise,noabbrev]{texframe}
+\setbaselevel{chapter}
+\hypersetup{hidelinks}
+\renewcommand\textcite{\citet}
+\renewcommand\cite{\citep} % \cite is parenthetical
+
+% Names the report class doesn't have
+\providecommand\advisorname{Advisor}
+\providecommand\coadvisorname{Co-advisor}
+\providecommand\abbreviationsname{List of Abbreviations}
+\addto\captionsenglish{%
+  \def\advisorname{Advisor}%
+  \def\coadvisorname{Co-advisor}%
+  \def\abbreviationsname{List of Abbreviations}}
+\addto\captionsbrazilian{%
+  \def\advisorname{Orientador}%
+  \def\coadvisorname{Coorientador}%
+  \def\abbreviationsname{Lista de abreviaturas e siglas}}
+
+% The bibliography is an unnumbered chapter listed in the table of contents
+\renewcommand\bibsection{%
+  \chapter*{\bibname}\phantomsection\addcontentsline{toc}{chapter}{\bibname}}
+
+\input{macros}
+\input{metadata}
+
+\begin{document}
+
+% Title page: institution, authors, title, purpose, advisors, place and year
+% (each optional field is skipped when empty)
+\begin{titlepage}
+  \centering\singlespacing
+  \ifFieldEmpty\thePaperInstitution{}{%
+    {\large\thePaperInstitution\par}\vspace{2cm}}
+
+  {\large\authorNames[\\]\par}
+
+  \vfill
+  {\LARGE\bfseries\thePaperTitle\par}
+  \vfill
+
+  \ifFieldEmpty\theThesisPurpose{}{%
+    \hfill\begin{minipage}{0.5\textwidth}
+      \theThesisPurpose
+    \end{minipage}\par\vspace{1cm}}
+
+  \ifFieldEmpty\theAdvisor{}{%
+    \hfill\begin{minipage}{0.5\textwidth}
+      \raggedright
+      \advisorname: \theAdvisor
+      \ifFieldEmpty\theCoadvisor{}{\\ \coadvisorname: \theCoadvisor}
+    \end{minipage}\par}
+
+  \vfill
+  \ifFieldEmpty\thePaperPlace{}{\thePaperPlace\par}
+  \thePaperYear
+\end{titlepage}
+
+\pagenumbering{roman}
+
+\forEachAbstract{%
+  \begin{otherlanguage}{\abstractLanguage}
+  \chapter*{\abstractname}
+  \pdfbookmark[0]{\abstractname}{abstract-\abstractLanguage}
+  \abstractText
+  \ifFieldEmpty\abstractKeywords{}{%
+    \par\medskip\noindent\textbf{\keywordsname:} \abstractKeywords.}
+  \end{otherlanguage}}
+
+\ifHasFigures{%
+  \cleardoublepage\pdfbookmark[0]{\listfigurename}{lof}
+  \listoffigures}{}
+\ifHasTables{%
+  \cleardoublepage\pdfbookmark[0]{\listtablename}{lot}
+  \listoftables}{}
+\ifHasAbbreviations{%
+  \chapter*{\abbreviationsname}
+  \pdfbookmark[0]{\abbreviationsname}{abbreviations}
+  \begin{description}
+    \forEachAbbreviation{\item[\abbreviationShort] \abbreviationLong}
+  \end{description}}{}
+
+\cleardoublepage\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents
+
+\cleardoublepage
+\pagenumbering{arabic}
+\resetAbbreviations  % the main text spells abbreviations out again
+\input{sections/_order}
+
+\ifFieldEmpty\theBibFiles{}{%
+  \bibliographystyle{plainnat}
+  \bibliography{\theBibFiles}}
+\end{document}
