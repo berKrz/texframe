@@ -5,9 +5,8 @@
 # LaTeX build output
 /build/
 
-# Generated on every build from sections/NN-*.tex
-paper/sections/_order.tex
-demo/paper/sections/_order.tex
+# Generated on every build from sections/, appendices/ and annexes/
+_order.tex
 
 # Demo: tools/demo.sh switches the style link and regenerates outputs
 # for every style it builds

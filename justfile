@@ -23,15 +23,31 @@ open: build
 
 # List sections, or append new ones: just sections intro method results
 sections *names:
-    tools/numbered.sh new {{ names }}
+    tools/numbered.sh sections new {{ names }}
 
 # Insert a section at a position, shifting later ones (e.g. "just section-add discussion 4")
 section-add name position:
-    tools/numbered.sh add {{ name }} {{ position }}
+    tools/numbered.sh sections add {{ name }} {{ position }}
 
-# Close numbering gaps (01, 02, 03, ...)
-section-renumber:
-    tools/numbered.sh renumber
+# List appendices, or append new ones (optional; printed after the references)
+appendices *names:
+    tools/numbered.sh appendices new {{ names }}
+
+# Insert an appendix at a position, shifting later ones
+appendix-add name position:
+    tools/numbered.sh appendices add {{ name }} {{ position }}
+
+# List annexes, or append new ones (optional; material by others, after the appendices)
+annexes *names:
+    tools/numbered.sh annexes new {{ names }}
+
+# Insert an annex at a position, shifting later ones
+annex-add name position:
+    tools/numbered.sh annexes add {{ name }} {{ position }}
+
+# Close numbering gaps (01, 02, 03, ...) in sections, appendices and annexes
+renumber:
+    tools/numbered.sh all renumber
 
 # Run code/gen/ generators in order, then convert their values for LaTeX
 gen:

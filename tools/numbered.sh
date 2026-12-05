@@ -1,15 +1,28 @@
 #!/usr/bin/env bash
-# Numbered NN-name.tex files: new / add / renumber (see justfile for usage)
+# Numbered NN-name.tex files in paper/sections/, paper/appendices/ and
+# paper/annexes/: tools/numbered.sh KIND {new|add|renumber} ...
+#   KIND      sections | appendices | annexes (all: renumber only)
+#   new       list the files, or append new ones: new NAME...
+#   add       insert one, shifting later ones: add NAME POSITION
+#   renumber  close numbering gaps (01, 02, 03, ...)
+# The appendices/ and annexes/ folders are optional, created on first use
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-dir=paper/sections
-mkdir -p "$dir"
-shopt -s nullglob
-
 die() { echo "error: $*" >&2; exit 1; }
 
-files()  { local f=("$dir"/[0-9][0-9]-*.tex); printf '%s\n' "${f[@]}"; }
+kind=${1:-}; shift || true
+case $kind in
+    sections)   noun=section;  label=sec ;;
+    appendices) noun=appendix; label=apx ;;
+    annexes)    noun=annex;    label=anx ;;
+    all)        ;;
+    *)          die "usage: tools/numbered.sh {sections|appendices|annexes|all} {new|add|renumber} ..." ;;
+esac
+dir=paper/$kind
+shopt -s nullglob
+
+files()  { local f=("$dir"/[0-9][0-9]-*.tex); (( ${#f[@]} == 0 )) || printf '%s\n' "${f[@]}"; }
 num()    { local b; b=$(basename "$1"); echo $((10#${b:0:2})); }
 name()   { local b; b=$(basename "$1" .tex); echo "${b:3}"; }
 path()   { printf '%s/%02d-%s.tex' "$dir" "$1" "$2"; }
@@ -27,35 +40,41 @@ move() {
 check_name() {
     [[ $1 =~ ^[a-z0-9][a-z0-9_-]*$ ]] || die "invalid name '$1' (use a-z, 0-9, - and _)"
     local existing=("$dir"/[0-9][0-9]-"$1".tex)
-    (( ${#existing[@]} == 0 )) || die "section '$1' already exists"
+    (( ${#existing[@]} == 0 )) || die "$noun '$1' already exists"
 }
 
 stub() {
     local n=$1 name=$2 title
-    (( n <= 99 )) || die "section numbers go up to 99"
+    (( n <= 99 )) || die "$noun numbers go up to 99"
     title=${name//[-_]/ }
     title=${title^}
-    printf '\\hOne{%s}\n\\label{sec:%s}\n\n' "$title" "$name" > "$(path "$n" "$name")"
+    mkdir -p "$dir"
+    printf '\\hOne{%s}\n\\label{%s:%s}\n\n' "$title" "$label" "$name" > "$(path "$n" "$name")"
     echo "created $(path "$n" "$name")"
 }
 
 last_num() {
     local last=0 f
-    while read -r f; do [[ -n $f ]] && last=$(num "$f"); done < <(files)
+    while read -r f; do last=$(num "$f"); done < <(files)
     echo "$last"
 }
 
 cmd_list() {
     local f
-    while read -r f; do [[ -n $f ]] && printf '%02d  %s\n' "$(num "$f")" "$(name "$f")"; done < <(files)
+    while read -r f; do printf '%02d  %s\n' "$(num "$f")" "$(name "$f")"; done < <(files)
 }
 
 cmd_new() {
     (( $# > 0 )) || { cmd_list; return; }
-    local n name
-    n=$(last_num)
+    local n name seen=" "
+    # Check every name first, so a bad one creates nothing
     for name in "$@"; do
         check_name "$name"
+        [[ $seen == *" $name "* ]] && die "'$name' given twice"
+        seen+="$name "
+    done
+    n=$(last_num)
+    for name in "$@"; do
         n=$((n + 1))
         stub "$n" "$name"
     done
@@ -70,7 +89,6 @@ cmd_add() {
     # Shift from the end so renames never collide
     mapfile -t fs < <(files)
     for (( i = ${#fs[@]} - 1; i >= 0; i-- )); do
-        [[ -n ${fs[i]} ]] || continue
         n=$(num "${fs[i]}")
         (( n >= at )) && move "${fs[i]}" "$(path $((n + 1)) "$(name "${fs[i]}")")"
     done
@@ -81,7 +99,6 @@ cmd_renumber() {
     # Ascending order is safe: each file only ever moves to a lower (free) number
     local k=1 f
     while read -r f; do
-        [[ -n $f ]] || continue
         move "$f" "$(path "$k" "$(name "$f")")"
         k=$((k + 1))
     done < <(files)
@@ -89,11 +106,22 @@ cmd_renumber() {
 }
 
 cmd=${1:-}; shift || true
+if [[ $kind == all ]]; then
+    [[ $cmd == renumber ]] || die "'all' only works with renumber"
+    for k in sections appendices annexes; do
+        [[ -d paper/$k ]] || continue
+        echo "$k:"
+        "$0" "$k" renumber | sed 's/^/  /'
+    done
+    tools/order.sh
+    exit
+fi
+
 case $cmd in
     new)      cmd_new "$@" ;;
     add)      cmd_add "$@" ;;
     renumber) cmd_renumber "$@" ;;
-    *)        die "usage: tools/numbered.sh {new|add|renumber} ..." ;;
+    *)        die "usage: tools/numbered.sh $kind {new|add|renumber} ..." ;;
 esac
 
 tools/order.sh
