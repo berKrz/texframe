@@ -14,7 +14,7 @@ and in the paper: \\genFigure{accuracy}
 
 Sizes come from build/layout.json, written by every LaTeX build; run
 `just build` once before generating figures. tools/gen.sh puts this
-module on PYTHONPATH.
+module on PYTHONPATH
 """
 import json
 import logging
@@ -74,7 +74,7 @@ _layout = None
 
 
 def layout():
-    """The paper's layout: widths in points, font size and font family."""
+    """The paper's layout: widths in points, font size and font family"""
     global _layout
     if _layout is None:
         if LAYOUT.exists():
@@ -104,7 +104,7 @@ def _apply_style(lay):
 
 
 def width(which="column"):
-    """Width in inches: "column", "text", or a fraction of the text width."""
+    """Width in inches: "column", "text", or a fraction of the text width"""
     lay = layout()
     if which == "column":
         pt = lay["columnwidth_pt"]
@@ -131,7 +131,7 @@ def figure(width="column", ratio=GOLDEN, height=None, **kwargs):
 
 
 def save(fig, name):
-    """Save as generated/figures/NAME.pdf, keeping the exact figure size."""
+    """Save as generated/figures/NAME.pdf, keeping the exact figure size"""
     out = GENERATED / "figures" / f"{name}.pdf"
     out.parent.mkdir(parents=True, exist_ok=True)
     # No creation date, so regenerating an unchanged figure gives an

@@ -27,7 +27,7 @@ def fail(msg):
     _fail("textables", msg)
 
 def parse_number(cell):
-    """Return (negative, int_digits, dec_digits, exp) or None if not a number."""
+    """Return (negative, int_digits, dec_digits, exp) or None if not a number"""
     m = NUMBER.match(cell)
     if not m or not (m.group(2) or m.group(3)):
         return None
@@ -35,7 +35,7 @@ def parse_number(cell):
     return sign == "-", len(whole or "0"), len(dec or ""), (exp_sign, exp)
 
 def table_format(numbers):
-    """siunitx table-format reserving space for the widest number in a column."""
+    """siunitx table-format reserving space for the widest number in a column"""
     neg = any(n[0] for n in numbers)
     whole = max(n[1] for n in numbers)
     dec = max(n[2] for n in numbers)

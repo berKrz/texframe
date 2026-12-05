@@ -1,4 +1,4 @@
-"""Helpers shared by tools/texvals.py and tools/textables.py."""
+"""Helpers shared by tools/texvals.py and tools/textables.py"""
 import os
 import sys
 from pathlib import Path
@@ -22,7 +22,7 @@ _ESCAPES = {
 
 
 def escape(text):
-    """Escape LaTeX special characters in plain text."""
+    """Escape LaTeX special characters in plain text"""
     return "".join(_ESCAPES.get(c, c) for c in text)
 
 
@@ -32,7 +32,7 @@ def fail(tool, msg):
 
 
 def write_if_changed(path, text):
-    """Write only when contents differ, so latexmk doesn't rebuild for nothing."""
+    """Write only when contents differ, so latexmk doesn't rebuild for nothing"""
     if path.exists() and path.read_text(encoding="utf-8") == text:
         return
     path.parent.mkdir(parents=True, exist_ok=True)
