@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Section management: new / add / renumber (see justfile for usage)
+# Numbered NN-name.tex files: new / add / renumber (see justfile for usage)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -93,7 +93,7 @@ case $cmd in
     new)      cmd_new "$@" ;;
     add)      cmd_add "$@" ;;
     renumber) cmd_renumber "$@" ;;
-    *)        die "usage: tools/section.sh {new|add|renumber} ..." ;;
+    *)        die "usage: tools/numbered.sh {new|add|renumber} ..." ;;
 esac
 
 tools/order.sh

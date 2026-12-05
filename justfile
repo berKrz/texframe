@@ -23,15 +23,15 @@ open: build
 
 # List sections, or append new ones: just sections intro method results
 sections *names:
-    tools/section.sh new {{ names }}
+    tools/numbered.sh new {{ names }}
 
 # Insert a section at a position, shifting later ones (e.g. "just section-add discussion 4")
 section-add name position:
-    tools/section.sh add {{ name }} {{ position }}
+    tools/numbered.sh add {{ name }} {{ position }}
 
 # Close numbering gaps (01, 02, 03, ...)
 section-renumber:
-    tools/section.sh renumber
+    tools/numbered.sh renumber
 
 # Run code/gen/ generators in order, then convert their values for LaTeX
 gen:
