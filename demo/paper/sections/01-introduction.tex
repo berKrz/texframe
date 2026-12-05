@@ -1,0 +1,50 @@
+\hOne{Introduction}\label{sec:introduction}
+
+This is texframe's demo. Its sources live in \texttt{demo/}, shaped like a
+real project: the text in \texttt{demo/paper/} and the generators in
+\texttt{demo/code/gen/}. Running \texttt{just demo STYLE} builds it with any
+style into \texttt{build/demo/STYLE/}, and \texttt{just demo all} builds it
+with every style, without touching your own paper. Delete \texttt{demo/}
+once you no longer need it.
+
+Sections are files named \texttt{NN-name.tex} in \texttt{sections/}, and
+their number sets their order: this one is \texttt{01-introduction.tex}.
+\Cref{sec:generated} shows the generated content, and
+\cref{sec:conclusion} closes the tour.
+
+\hTwo{Headings}
+
+Content never calls \cmd{chapter} or \cmd{section} directly. It uses
+\cmd{hOne}, \cmd{hTwo} and \cmd{hThree}, and each style decides what they
+become: sections in an article, chapters in a thesis. Like the commands
+they replace, they accept a star for an unnumbered heading and an optional
+short title for the table of contents.
+
+\hThree{A third-level heading}
+
+This is as deep as texframe's headings go.
+
+\hTwo*{An unnumbered heading}
+
+Starred headings are not numbered and do not appear in the table of
+contents.
+
+\hTwo[Citations]{Citations, in two ways}
+
+\cmd{cite} gives a parenthetical citation \cite{knuth1984texbook}, and
+\cmd{textcite} a textual one: \textcite{lamport1994latex} describes
+\LaTeX\ itself. Each style formats them its own way, which is why content
+uses only these two. The references come from \texttt{refs.bib}, chosen in
+\texttt{metadata.tex} with \cmd{bibFiles}, and include an article
+\cite{hunter2007matplotlib} and a conference paper
+\cite{krizhevsky2012imagenet}.
+
+\hTwo{Abbreviations}
+
+Abbreviations are defined once in \texttt{abbreviations.tex}. The first
+\cmd{abbr} spells one out, so this is the first \abbr{CNN} of the main
+text, and later ones are short: \abbr{CNN}. The abstracts and the main
+text each start over. Three more commands never change: \abbrShort{PDF},
+\abbrLong{PDF} and \abbrFull{PDF}. Styles with a list of abbreviations
+show only the ones used, so the \texttt{GPU} defined but never used here
+is left out.
