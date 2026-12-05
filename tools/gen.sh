@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Runs every executable file in code/gen/ in name order, from the repo root,
-# then converts generated values for LaTeX
+# then converts generated values for LaTeX: tools/gen.sh [PROJECT]
+#
+# PROJECT is a folder holding paper/ and code/ (default: the repo root);
+# its LaTeX build folder comes from $TEXFRAME_BUILD (default: build/)
 #
 # Generators get the output folder in $TEXFRAME_GENERATED,
 # so they never need to hardcode paths, and tools/ on PYTHONPATH,
@@ -8,12 +11,17 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-export TEXFRAME_GENERATED="$PWD/paper/generated"
+project=${1:-.}
+[[ -d $project/paper ]] || { echo "error: $project/paper not found" >&2; exit 1; }
+project=$(cd "$project" && pwd)
+
+export TEXFRAME_GENERATED="$project/paper/generated"
+export TEXFRAME_BUILD="${TEXFRAME_BUILD:-$PWD/build}"
 export PYTHONPATH="$PWD/tools${PYTHONPATH:+:$PYTHONPATH}"
 mkdir -p "$TEXFRAME_GENERATED"/{values,tables,figures}
 shopt -s nullglob
 
-for f in code/gen/*; do
+for f in "$project"/code/gen/*; do
     [[ -f $f ]] || continue
     if [[ ! -x $f ]]; then
         echo "--- skipping $f (not executable)"

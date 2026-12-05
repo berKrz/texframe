@@ -31,7 +31,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 logging.getLogger("fontTools").setLevel(logging.ERROR)
 
 ROOT = Path(__file__).resolve().parent.parent
-LAYOUT = ROOT / "build" / "layout.json"
+# tools/gen.sh sets these to the folders of the project it runs
+BUILD = Path(os.environ.get("TEXFRAME_BUILD", ROOT / "build"))
+LAYOUT = BUILD / "layout.json"
 GENERATED = Path(os.environ.get("TEXFRAME_GENERATED", ROOT / "paper" / "generated"))
 
 PT_PER_INCH = 72.27  # TeX points
@@ -78,7 +80,7 @@ def layout():
         if LAYOUT.exists():
             _layout = {**DEFAULT_LAYOUT, **json.loads(LAYOUT.read_text())}
         else:
-            print("texframe: build/layout.json not found, using default sizes "
+            print(f"texframe: {LAYOUT} not found, using default sizes "
                   "(run `just build` first for exact ones)", file=sys.stderr)
             _layout = dict(DEFAULT_LAYOUT)
         _apply_style(_layout)

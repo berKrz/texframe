@@ -1,9 +1,11 @@
 """Helpers shared by tools/texvals.py and tools/textables.py."""
+import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GENERATED = ROOT / "paper" / "generated"
+# tools/gen.sh sets this to the generated/ folder of the project it runs
+GENERATED = Path(os.environ.get("TEXFRAME_GENERATED", ROOT / "paper" / "generated"))
 
 _ESCAPES = {
     "\\": r"\textbackslash{}",

@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Regenerates paper/sections/_order.tex from paper/sections/NN-*.tex
+# tools/order.sh [PROJECT]: PROJECT holds paper/ (default: the repo root)
 # Only rewrites a file when its contents change
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-dir=paper/sections
+dir=${1:-.}/paper/sections
 out=$dir/_order.tex
 mkdir -p "$dir"
 shopt -s nullglob
