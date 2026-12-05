@@ -39,3 +39,7 @@ gen:
 # List styles (* marks the active one), or switch to one: just style abnt-thesis
 style *name:
     tools/style.sh {{ name }}
+
+# Build demo/ into build/demo/STYLE/ (default: the active style; all: every style)
+demo style="":
+    tools/demo.sh {{ style }}
