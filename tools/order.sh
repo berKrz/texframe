@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Regenerates _order.tex in paper/sections/, paper/appendices/ and
-# paper/annexes/ from their NN-*.tex files
+# Regenerates _order.tex in paper/sections/, paper/extras/appendices/ and
+# paper/extras/annexes/ from their NN-*.tex files
 # tools/order.sh [PROJECT]: PROJECT holds paper/ (default: the repo root)
 #
-# sections/_order.tex always exists; the appendices/ and annexes/ ones exist
+# sections/_order.tex always exists; the appendices and annexes ones exist
 # only while their folder has files, which is how frames know whether to
 # print those parts at all
 # Only rewrites a file when its contents change
@@ -14,6 +14,7 @@ paper=${1:-.}/paper
 shopt -s nullglob
 
 # write_order FOLDER: lists FOLDER's files in FOLDER/_order.tex
+# (FOLDER relative to paper/, as \input sees it)
 write_order() {
     local folder=$1 dir=$paper/$1
     local out=$dir/_order.tex
@@ -41,5 +42,5 @@ write_order() {
 }
 
 write_order sections
-write_order appendices
-write_order annexes
+write_order extras/appendices
+write_order extras/annexes

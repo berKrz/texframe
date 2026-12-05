@@ -614,7 +614,8 @@
   \ifdefined\tf@hastab\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
 
 % ---------------------------------------------------------------------------
-% Appendices and annexes: optional folders appendices/ and annexes/ holding
+% Appendices and annexes: optional folders extras/appendices/ and
+% extras/annexes/ holding
 % NN-name.tex files, each starting with \hOne (an appendix is your own
 % material, an annex is someone else's); tools/order.sh lists them in
 % FOLDER/_order.tex only while the folder has files
@@ -634,10 +635,10 @@
     {\let\tf@next\@firstoftwo}
     {\tf@missingfile{#1/_order.tex}\let\tf@next\@secondoftwo}%
   \tf@next}
-\newcommand\ifHasAppendices{\tf@ifhasorder{appendices}}
-\newcommand\ifHasAnnexes{\tf@ifhasorder{annexes}}
+\newcommand\ifHasAppendices{\tf@ifhasorder{extras/appendices}}
+\newcommand\ifHasAnnexes{\tf@ifhasorder{extras/annexes}}
 
-\newcommand\inputAppendices{\input{appendices/_order}}
+\newcommand\inputAppendices{\input{extras/appendices/_order}}
 % After \appendix, cleveref gives headings the type "appendix" (and
 % "subappendix", ...), so those are the names that become annexes
 \newcommand\inputAnnexes{%
@@ -646,7 +647,7 @@
   \crefalias{subsubappendix}{annex}%
   \expandafter\edef\csname theH\tf@lvl@i\endcsname
     {annex.\noexpand\Alph{\tf@lvl@i}}%
-  \input{annexes/_order}}
+  \input{extras/annexes/_order}}
 
 % #1 #2 lowercase singular/plural, #3 #4 capitalized; \cref follows the
 % package's capitalise option, like cleveref's own names

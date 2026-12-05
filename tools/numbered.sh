@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Numbered NN-name.tex files in paper/sections/, paper/appendices/ and
-# paper/annexes/: tools/numbered.sh KIND {new|add|renumber} ...
+# Numbered NN-name.tex files in paper/sections/, paper/extras/appendices/
+# and paper/extras/annexes/: tools/numbered.sh KIND {new|add|renumber} ...
 #   KIND      sections | appendices | annexes (all: renumber only)
 #   new       list the files, or append new ones: new NAME...
 #   add       insert one, shifting later ones: add NAME POSITION
 #   renumber  close numbering gaps (01, 02, 03, ...)
-# The appendices/ and annexes/ folders are optional, created on first use
+# The appendices and annexes folders are optional, created on first use
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -13,13 +13,12 @@ die() { echo "error: $*" >&2; exit 1; }
 
 kind=${1:-}; shift || true
 case $kind in
-    sections)   noun=section;  label=sec ;;
-    appendices) noun=appendix; label=apx ;;
-    annexes)    noun=annex;    label=anx ;;
+    sections)   noun=section;  label=sec; dir=paper/sections ;;
+    appendices) noun=appendix; label=apx; dir=paper/extras/appendices ;;
+    annexes)    noun=annex;    label=anx; dir=paper/extras/annexes ;;
     all)        ;;
     *)          die "usage: tools/numbered.sh {sections|appendices|annexes|all} {new|add|renumber} ..." ;;
 esac
-dir=paper/$kind
 shopt -s nullglob
 
 files()  { local f=("$dir"/[0-9][0-9]-*.tex); (( ${#f[@]} == 0 )) || printf '%s\n' "${f[@]}"; }
@@ -109,9 +108,9 @@ cmd=${1:-}; shift || true
 if [[ $kind == all ]]; then
     [[ $cmd == renumber ]] || die "'all' only works with renumber"
     for k in sections appendices annexes; do
-        [[ -d paper/$k ]] || continue
-        echo "$k:"
-        "$0" "$k" renumber | sed 's/^/  /'
+        # Folders without files print nothing
+        out=$("$0" "$k" renumber)
+        [[ -z $out ]] || { echo "$k:"; echo "$out" | sed 's/^/  /'; }
     done
     tools/order.sh
     exit
