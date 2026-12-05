@@ -1,4 +1,5 @@
 pdf := "build/main.pdf"
+opener := if os() == "macos" { "open" } else { "setsid -f xdg-open" }
 
 # List available recipes
 default:
@@ -18,7 +19,7 @@ clean:
 
 # Open the compiled PDF
 open: build
-    {{ if os() == "macos" { "open" } else { "setsid -f xdg-open" } }} {{ pdf }} >/dev/null 2>&1
+    {{ opener }} {{ pdf }} >/dev/null 2>&1
 
 # List sections, or append new ones: just sections intro method results
 sections *names:
@@ -43,3 +44,15 @@ style *name:
 # Build demo/ into build/demo/STYLE/ (default: the active style; all: every style)
 demo style="":
     tools/demo.sh {{ style }}
+
+# Build the demo and open its PDF (all: every style that built)
+demo-open style="":
+    #!/usr/bin/env bash
+    set -uo pipefail
+    # Progress goes to the terminal; the PDFs of styles that built are kept
+    pdfs=$(tools/demo.sh {{ style }} | tee /dev/stderr | sed -n 's/^ok .* -> //p')
+    status=$?
+    while read -r pdf; do
+        [[ -n $pdf ]] && {{ opener }} "$pdf" >/dev/null 2>&1
+    done <<< "$pdfs"
+    exit $status
