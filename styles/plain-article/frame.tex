@@ -20,6 +20,17 @@
 \input{macros}
 \input{metadata}
 
+% Appendix and annex sections are titled "Appendix A  Title" and
+% "Annex A  Title"; \sectionprefix is empty until then
+\newcommand\sectionprefix{}
+\makeatletter
+% (LaTeX expands this inside \edef, so it only looks names up)
+\def\frame@prefix@section{\sectionprefix}
+\renewcommand\@seccntformat[1]{%
+  \ifcsname frame@prefix@#1\endcsname\csname frame@prefix@#1\endcsname\fi
+  \csname the#1\endcsname\quad}
+\makeatother
+
 \title{\thePaperTitle}
 \author{%
   \forEachAuthor[\and]{%
@@ -46,4 +57,16 @@
 \ifFieldEmpty\theBibFiles{}{%
   \bibliographystyle{plainnat}
   \bibliography{\theBibFiles}}
+
+% Appendices and annexes (both optional), only when paper/appendices/ or
+% paper/annexes/ has files
+% Annexes hold material by others (forms, datasheets): letters restart at A
+\ifHasAppendices{%
+  \appendix
+  \renewcommand\sectionprefix{\appendixname~}
+  \inputAppendices}{}
+\ifHasAnnexes{%
+  \appendix
+  \renewcommand\sectionprefix{\annexname~}
+  \inputAnnexes}{}
 \end{document}

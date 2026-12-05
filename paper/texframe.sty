@@ -113,6 +113,9 @@
   \fi\fi}
 
 \AtBeginDocument{\@ifpackageloaded{babel}{%
+  % Language-dependent names added by later parts of this package; they go
+  % in now, after cleveref's own, which would otherwise reset them
+  \tf@languagenames
   % When Portuguese is loaded only as "brazil", give it everything that was
   % added to "brazilian" (cleveref's names, the decimal comma, ...)
   \ifcsname datebrazil\endcsname\ifcsname datebrazilian\endcsname\else
@@ -609,5 +612,68 @@
   \ifdefined\tf@hasfig\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
 \newcommand\ifHasTables{%
   \ifdefined\tf@hastab\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+
+% ---------------------------------------------------------------------------
+% Appendices and annexes: optional folders appendices/ and annexes/ holding
+% NN-name.tex files, each starting with \hOne (an appendix is your own
+% material, an annex is someone else's); tools/order.sh lists them in
+% FOLDER/_order.tex only while the folder has files
+% Frames print them after the references:
+%   \ifHasAppendices{if any}{if none}   \inputAppendices
+%   \ifHasAnnexes{if any}{if none}      \inputAnnexes
+% Call \appendix (or the class's equivalent) and set the base level first;
+% \inputAnnexes makes \cref call them annexes and keeps their links apart
+% from the appendices' ones (both are lettered A, B, ...)
+% For frames that title them themselves: \annexname ("Annex"/"Anexo"),
+% \appendicesname and \annexesname ("Appendices"/"Apêndices", ...)
+% ---------------------------------------------------------------------------
+% #1 folder; also announces a missing list, so latexmk rebuilds when the
+% first file of that folder appears
+\newcommand\tf@ifhasorder[1]{%
+  \IfFileExists{#1/_order.tex}
+    {\let\tf@next\@firstoftwo}
+    {\tf@missingfile{#1/_order.tex}\let\tf@next\@secondoftwo}%
+  \tf@next}
+\newcommand\ifHasAppendices{\tf@ifhasorder{appendices}}
+\newcommand\ifHasAnnexes{\tf@ifhasorder{annexes}}
+
+\newcommand\inputAppendices{\input{appendices/_order}}
+% After \appendix, cleveref gives headings the type "appendix" (and
+% "subappendix", ...), so those are the names that become annexes
+\newcommand\inputAnnexes{%
+  \crefalias{appendix}{annex}%
+  \crefalias{subappendix}{annex}%
+  \crefalias{subsubappendix}{annex}%
+  \expandafter\edef\csname theH\tf@lvl@i\endcsname
+    {annex.\noexpand\Alph{\tf@lvl@i}}%
+  \input{annexes/_order}}
+
+% #1 #2 lowercase singular/plural, #3 #4 capitalized; \cref follows the
+% package's capitalise option, like cleveref's own names
+% \tf@annexnames@{@preamble} gives the default cleveref builds the reference
+% format from; \tf@annexnames{} sets the names for the current language
+\newcommand\tf@annexnames@[5]{%
+  \if@cref@capitalise
+    \csname crefname#1\endcsname{annex}{#4}{#5}%
+  \else
+    \csname crefname#1\endcsname{annex}{#2}{#3}%
+  \fi
+  \csname Crefname#1\endcsname{annex}{#4}{#5}}
+\newcommand\tf@annexnames{\tf@annexnames@{}}
+\tf@annexnames@{@preamble}{annex}{annexes}{Annex}{Annexes}
+\newcommand\tf@englishpartnames{%
+  \def\annexname{Annex}\def\appendicesname{Appendices}\def\annexesname{Annexes}}
+\newcommand\tf@brazilianpartnames{%
+  \def\annexname{Anexo}\def\appendicesname{Ap\^endices}\def\annexesname{Anexos}}
+\tf@englishpartnames
+% Each language's names go in its babel hooks, added at \begin{document}
+% after cleveref's own (which would otherwise reset them), see \mainLanguage
+\def\tf@languagenames{%
+  \addto\extrasenglish{\tf@annexnames{annex}{annexes}{Annex}{Annexes}}%
+  \addto\extrasbrazilian{\tf@annexnames{anexo}{anexos}{Anexo}{Anexos}}}
+\@ifpackageloaded{babel}{%
+  \addto\captionsenglish{\tf@englishpartnames}%
+  \addto\captionsbrazilian{\tf@brazilianpartnames}%
+  \addto\captionsbrazil{\tf@brazilianpartnames}}{}
 
 \endinput

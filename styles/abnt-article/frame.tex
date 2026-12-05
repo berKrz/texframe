@@ -56,4 +56,20 @@
 \postextual
 \ifFieldEmpty\theBibFiles{}{\bibliography{\theBibFiles}}
 
+% Appendices and annexes, only when paper/appendices/ or paper/annexes/
+% has files: "APÊNDICE A – Title"
+% In article mode abnTeX2 only titles them at chapter level (shown like a
+% section), so \hOne maps to chapters from here on
+% No divider ("APÊNDICES"): in an article it would take a page of its own
+\ifHasAppendices{%
+  \setbaselevel{chapter}
+  \begin{apendicesenv}
+    \inputAppendices
+  \end{apendicesenv}}{}
+\ifHasAnnexes{%
+  \setbaselevel{chapter}
+  \begin{anexosenv}
+    \inputAnnexes
+  \end{anexosenv}}{}
+
 \end{document}

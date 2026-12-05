@@ -104,4 +104,19 @@
 \postextual
 \ifFieldEmpty\theBibFiles{}{\bibliography{\theBibFiles}}
 
+% Appendices and annexes, only when paper/appendices/ or paper/annexes/
+% has files; each one is a chapter: "APÊNDICE A – Title"
+% \partapendices and \partanexos print a divider page ("APÊNDICES"), which
+% NBR 14724 doesn't require: delete them to drop it
+\ifHasAppendices{%
+  \begin{apendicesenv}
+    \partapendices
+    \inputAppendices
+  \end{apendicesenv}}{}
+\ifHasAnnexes{%
+  \begin{anexosenv}
+    \partanexos
+    \inputAnnexes
+  \end{anexosenv}}{}
+
 \end{document}
