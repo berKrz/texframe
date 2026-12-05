@@ -68,7 +68,11 @@
 \begin{document}
 
 \pretextual
+% abnTeX2 doesn't count the cover, so it shares page number 1 with the title
+% page; without a link target of its own it doesn't clash with it
+\hypersetup{pageanchor=false}
 \imprimircapa
+\hypersetup{pageanchor=true}
 \imprimirfolhaderosto
 
 \forEachAbstract{%

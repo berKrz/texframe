@@ -49,6 +49,9 @@
 
 \begin{document}
 
+% The title page shares page number 1 with the first page of the text;
+% without a link target of its own it doesn't clash with it
+\hypersetup{pageanchor=false}
 % Title page: institution, authors, title, purpose, advisors, place and year
 % (each optional field is skipped when empty)
 \begin{titlepage}
@@ -78,6 +81,7 @@
   \ifFieldEmpty\thePaperPlace{}{\thePaperPlace\par}
   \thePaperYear
 \end{titlepage}
+\hypersetup{pageanchor=true}
 
 \pagenumbering{roman}
 
