@@ -46,6 +46,10 @@ annexes *names:
 annex-add name position:
     tools/numbered.sh annexes add {{ name }} {{ position }}
 
+# List open todos: \todo{...} notes in paper/ and TODO comments in code/
+todo:
+    tools/todo.sh
+
 # List the optional extras (dedication, acknowledgments, ...), marking those present
 extras:
     tools/extras.sh
