@@ -799,11 +799,17 @@
 %   figure ("Code 1" / "Código 1"); outside one it is plain code that breaks
 %   across pages (refer to the heading above it)
 %   \code{text}   inline code, printed exactly as typed (no %, balanced braces)
-% Restyle with minted's own \setminted{...} in macros.tex
+% Restyle with minted's own \setminted{...} in macros.tex (line numbers:
+% \renewcommand\theFancyVerbLine{...}, a fancyvrb counter)
 % A missing file or region prints ??path?? and warns, like missing generated
 % content; frames ask \ifHasCodes{list shown and not empty}{otherwise}
 % ---------------------------------------------------------------------------
-\setminted{linenos, breaklines, fontsize=\small, style=bw}
+% Defaults: coloured syntax on a light grey background (still a pale box
+% when printed in black and white), small grey line numbers
+\setminted{linenos, breaklines, fontsize=\small, style=tango,
+  bgcolor=gray!8, numbersep=8pt}
+\renewcommand\theFancyVerbLine{%
+  \textcolor{gray}{\scriptsize\arabic{FancyVerbLine}}}
 
 \newcommand\tf@englishcodenames{%
   \renewcommand\listingname{Code}%
