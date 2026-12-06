@@ -3,8 +3,8 @@
 %
 % Front matter (roman page numbers): title page, the extras that exist
 % (approval page, dedication, acknowledgments, epigraph), abstracts, then,
-% only when the document has them, lists of figures, tables and
-% abbreviations, then the table of contents
+% only when the document has them and \showLists asks for them, lists of
+% figures, tables, source code and abbreviations, then the table of contents
 \documentclass[12pt,a4paper,oneside,openany]{report}
 
 \usepackage[T1]{fontenc}
@@ -149,6 +149,9 @@
 \ifHasTables{%
   \cleardoublepage\pdfbookmark[0]{\listtablename}{lot}
   \listoftables}{}
+\ifHasCodes{%
+  \cleardoublepage\pdfbookmark[0]{\listlistingname}{lol}
+  \listoflistings}{}
 \ifHasAbbreviations{%
   \chapter*{\abbreviationsname}
   \pdfbookmark[0]{\abbreviationsname}{abbreviations}
