@@ -20,6 +20,9 @@
 \usepackage[noabbrev]{texframe}
 \setbaselevel{chapter}
 \hypersetup{hidelinks}
+% abnTeX2 titles appendices and annexes with \uppercase, which PDF bookmarks
+% can't hold: keep the text as written there
+\pdfstringdefDisableCommands{\def\uppercase#1{#1}}
 \renewcommand\textcite{\citeonline}  % \cite is already parenthetical
 
 % abnTeX2 switches its own names to English but never back, so a Portuguese
