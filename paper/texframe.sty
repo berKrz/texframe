@@ -510,7 +510,7 @@
 % where the main text starts, and each abstract starts fresh too
 %
 % Frames list the abbreviations used anywhere in the document, sorted:
-%   \ifHasAbbreviations{if any}{if none}
+%   \ifHasAbbreviations{if any}{if none} (and shown, see \showLists)
 %   \forEachAbbreviation{body}
 %     inside body: \abbreviationShort \abbreviationLong
 % Usage is recorded in the .aux file, so the list (like references) is
@@ -566,7 +566,7 @@
       }
   }
 
-\NewDocumentCommand \ifHasAbbreviations { +m +m }
+\NewDocumentCommand \tf@ifusedabbreviations { +m +m }
   { \seq_if_empty:NTF \g__tf_abbr_list_seq {#2} {#1} }
 
 \NewDocumentCommand \forEachAbbreviation { +m }
@@ -610,10 +610,45 @@
   \fi}
 \newcommand\tfHasFigures{\global\let\tf@hasfig\relax}
 \newcommand\tfHasTables{\global\let\tf@hastab\relax}
-\newcommand\ifHasFigures{%
+\newcommand\tf@ifusedfigures{%
   \ifdefined\tf@hasfig\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
-\newcommand\ifHasTables{%
+\newcommand\tf@ifusedtables{%
   \ifdefined\tf@hastab\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+
+% ---------------------------------------------------------------------------
+% Which lists frames print, in metadata.tex (NBR 14724 makes them all
+% optional); each still appears only when it has entries:
+%   \showLists{figures, tables, abbreviations}   the default
+% Leave a name out to drop that list, or give {} for none
+% Frames ask \ifHasFigures, \ifHasTables and \ifHasAbbreviations{if shown
+% and not empty}{otherwise}
+% ---------------------------------------------------------------------------
+\ExplSyntaxOn
+\clist_const:Nn \c__tf_lists_clist { figures, tables, abbreviations }
+\clist_new:N \g__tf_lists_shown_clist
+\msg_new:nnnn { texframe } { unknown-list }
+  { \iow_char:N\\showLists:~unknown~list~`#1'. }
+  { Known~lists:~\clist_use:Nn \c__tf_lists_clist { ,~ }. }
+\NewDocumentCommand \showLists { m }
+  {
+    \clist_gset:Nn \g__tf_lists_shown_clist {#1}
+    \clist_map_inline:Nn \g__tf_lists_shown_clist
+      {
+        \clist_if_in:NnF \c__tf_lists_clist {##1}
+          { \msg_error:nnn { texframe } { unknown-list } {##1} }
+      }
+  }
+% #1 list name, #2 whether it has entries (a test taking {yes}{no}), #3 #4
+\cs_new_protected:Npn \__tf_if_list_shown:nnnn #1#2#3#4
+  { \clist_if_in:NnTF \g__tf_lists_shown_clist {#1} { #2 {#3} {#4} } {#4} }
+\NewDocumentCommand \ifHasFigures { +m +m }
+  { \__tf_if_list_shown:nnnn { figures } { \tf@ifusedfigures } {#1} {#2} }
+\NewDocumentCommand \ifHasTables { +m +m }
+  { \__tf_if_list_shown:nnnn { tables } { \tf@ifusedtables } {#1} {#2} }
+\NewDocumentCommand \ifHasAbbreviations { +m +m }
+  { \__tf_if_list_shown:nnnn { abbreviations } { \tf@ifusedabbreviations } {#1} {#2} }
+\ExplSyntaxOff
+\showLists{figures, tables, abbreviations}
 
 % ---------------------------------------------------------------------------
 % Appendices and annexes: optional folders extras/appendices/ and
