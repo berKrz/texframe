@@ -995,4 +995,24 @@
 \cs_generate_variant:Nn \ior_open:Nn { NV }
 \ExplSyntaxOff
 
+% ---------------------------------------------------------------------------
+% Todo notes:
+%   \todo{text}   a coloured box in the PDF, between paragraphs
+%   \hideTodos    hides them all, for the final version (in macros.tex)
+% Each one is logged even when hidden, so `just build` and `just count` count
+% them and `just todo` lists them
+% ---------------------------------------------------------------------------
+\newif\iftf@showtodos
+\tf@showtodostrue
+\newcommand\hideTodos{\tf@showtodosfalse}
+\DeclareRobustCommand\todo[1]{%
+  \PackageInfo{texframe}{TODO}%
+  \iftf@showtodos
+    \par\smallskip\noindent
+    \colorbox{orange!25}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \small\textbf{TODO:} #1}}%
+    \par\smallskip
+  \fi}
+\pdfstringdefDisableCommands{\def\todo#1{}}
+
 \endinput
