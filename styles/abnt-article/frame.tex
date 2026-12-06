@@ -19,7 +19,9 @@
 
 % abnTeX2 switches its own names to English but never back, so a Portuguese
 % abstract in an English article would still be titled "Abstract"
-\addto\captionsbrazil{\renewcommand{\resumoname}{Resumo}}
+\addto\captionsbrazil{%
+  \renewcommand{\resumoname}{Resumo}%
+  \renewcommand{\agradecimentosname}{Agradecimentos}}
 
 \input{macros}
 \input{metadata}
@@ -54,6 +56,13 @@
 \input{sections/_order}
 
 \postextual
+% Acknowledgments (optional, paper/extras/acknowledgments.tex): an
+% unnumbered section right before the references; the other extras are
+% for theses and ignored here
+\ifHasExtra{acknowledgments.tex}{%
+  \hOne*{\agradecimentosname}
+  \inputExtra{acknowledgments}}{}
+
 \ifFieldEmpty\theBibFiles{}{\bibliography{\theBibFiles}}
 
 % Appendices and annexes, only when paper/extras/appendices/ or

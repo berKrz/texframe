@@ -1,7 +1,8 @@
 % abnTeX2 thesis frame: TCC, dissertation or thesis following ABNT
 % (NBR 14724), with author-date citations (NBR 10520)
 %
-% Front matter: cover (Capa), title page (Folha de Rosto), abstracts, then,
+% Front matter: cover (Capa), title page (Folha de Rosto), the extras that
+% exist (approval page, dedication, acknowledgments, epigraph), abstracts, then,
 % only when the document has them, lists of figures, tables and
 % abbreviations, then the table of contents
 \documentclass[12pt,openright,oneside,a4paper,english,brazil]{abntex2}
@@ -28,7 +29,14 @@
   \renewcommand{\folhaderostoname}{Folha de rosto}%
   \renewcommand{\orientadorname}{Orientador:}%
   \renewcommand{\coorientadorname}{Coorientador:}%
-  \renewcommand{\listadesiglasname}{Lista de abreviaturas e siglas}}
+  \renewcommand{\listadesiglasname}{Lista de abreviaturas e siglas}%
+  \renewcommand{\folhadeaprovacaoname}{Folha de aprova\c{c}\~ao}%
+  \renewcommand{\dedicatorianame}{Dedicat\'oria}%
+  \renewcommand{\agradecimentosname}{Agradecimentos}%
+  \renewcommand{\epigraphname}{Ep\'igrafe}%
+  \def\approvedname{Trabalho aprovado}}
+\addto\captionsenglish{\def\approvedname{Approved}}
+\providecommand\approvedname{Approved}
 
 \input{macros}
 \input{metadata}
@@ -74,6 +82,56 @@
 \imprimircapa
 \hypersetup{pageanchor=true}
 \imprimirfolhaderosto
+
+% Extras (paper/extras/, all optional; `just extras` lists them), in the
+% NBR 14724 order: approval page, dedication, acknowledgments, epigraph
+% Approval page: the signed scan (approval.pdf) when present, otherwise
+% typeset from approval.tex: author, title, purpose, date and a signature
+% line per committee member, the advisor first
+\ifHasApproval
+  {\begin{folhadeaprovacao}\approvalScan\end{folhadeaprovacao}}
+  {\begin{folhadeaprovacao}
+    \begin{center}
+      {\ABNTEXchapterfont\large\imprimirautor}
+      \vspace*{\fill}\vspace*{\fill}
+      \begin{center}
+        \ABNTEXchapterfont\bfseries\Large\imprimirtitulo
+      \end{center}
+      \vspace*{\fill}
+      \hspace{.45\textwidth}
+      \begin{minipage}{.5\textwidth}
+        \imprimirpreambulo
+      \end{minipage}%
+      \vspace*{\fill}
+    \end{center}
+    \approvedname.
+    \ifFieldEmpty\thePaperPlace{}{\thePaperPlace, }\theApprovalDate:
+    \forEachCommitteeMember{%
+      \assinatura{\textbf{\memberName}%
+        \ifFieldEmpty\memberRole{}{\\ \memberRole}%
+        \ifFieldEmpty\memberAffil{}{\\ \memberAffil}}}
+    \vspace*{\fill}
+  \end{folhadeaprovacao}}
+  {}
+\ifHasExtra{dedication.tex}{%
+  \begin{dedicatoria}
+    \vspace*{\fill}
+    \hfill\begin{minipage}{.5\textwidth}
+      \inputExtra{dedication}
+    \end{minipage}
+  \end{dedicatoria}}{}
+\ifHasExtra{acknowledgments.tex}{%
+  \begin{agradecimentos}
+    \inputExtra{acknowledgments}
+  \end{agradecimentos}}{}
+\ifHasExtra{epigraph.tex}{%
+  \begin{epigrafe}
+    \vspace*{\fill}
+    \hfill\begin{minipage}{.5\textwidth}
+      \raggedleft
+      \inputExtra{epigraph}
+    \end{minipage}
+  \end{epigrafe}}{}
 
 \forEachAbstract{%
   \begin{otherlanguage}{\abstractLanguage}

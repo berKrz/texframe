@@ -17,6 +17,10 @@
 \renewcommand\textcite{\citet}
 \renewcommand\cite{\citep} % \cite is parenthetical
 
+\providecommand\acknowledgmentsname{Acknowledgments}
+\addto\captionsenglish{\def\acknowledgmentsname{Acknowledgments}}
+\addto\captionsbrazilian{\def\acknowledgmentsname{Agradecimentos}}
+
 \input{macros}
 \input{metadata}
 
@@ -53,6 +57,13 @@
 
 \resetAbbreviations  % the main text spells abbreviations out again
 \input{sections/_order}
+
+% Acknowledgments (optional, paper/extras/acknowledgments.tex): an
+% unnumbered section right before the references; the other extras are
+% for theses and ignored here
+\ifHasExtra{acknowledgments.tex}{%
+  \hOne*{\acknowledgmentsname}
+  \inputExtra{acknowledgments}}{}
 
 \ifFieldEmpty\theBibFiles{}{%
   \bibliographystyle{plainnat}

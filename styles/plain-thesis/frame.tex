@@ -1,9 +1,10 @@
 % Plain thesis frame: standard report class, no institutional norm
 % Author-year citations (natbib + plainnat), like plain-article
 %
-% Front matter (roman page numbers): title page, abstracts, then, only when
-% the document has them, lists of figures, tables and abbreviations, then
-% the table of contents
+% Front matter (roman page numbers): title page, the extras that exist
+% (approval page, dedication, acknowledgments, epigraph), abstracts, then,
+% only when the document has them, lists of figures, tables and
+% abbreviations, then the table of contents
 \documentclass[12pt,a4paper,oneside,openany]{report}
 
 \usepackage[T1]{fontenc}
@@ -27,18 +28,20 @@
 \renewcommand\textcite{\citet}
 \renewcommand\cite{\citep} % \cite is parenthetical
 
-% Names the report class doesn't have
-\providecommand\advisorname{Advisor}
-\providecommand\coadvisorname{Co-advisor}
-\providecommand\abbreviationsname{List of Abbreviations}
-\addto\captionsenglish{%
-  \def\advisorname{Advisor}%
-  \def\coadvisorname{Co-advisor}%
-  \def\abbreviationsname{List of Abbreviations}}
-\addto\captionsbrazilian{%
-  \def\advisorname{Orientador}%
-  \def\coadvisorname{Coorientador}%
+% Names the report class doesn't have (\advisorname and \coadvisorname come
+% from texframe)
+\newcommand\frameEnglishNames{%
+  \def\approvalpagename{Approval page}\def\approvedname{Approved on}%
+  \def\dedicationname{Dedication}\def\acknowledgmentsname{Acknowledgments}%
+  \def\epigraphname{Epigraph}\def\abbreviationsname{List of Abbreviations}}
+\newcommand\frameBrazilianNames{%
+  \def\approvalpagename{Folha de aprova\c{c}\~ao}\def\approvedname{Aprovado em}%
+  \def\dedicationname{Dedicat\'oria}\def\acknowledgmentsname{Agradecimentos}%
+  \def\epigraphname{Ep\'igrafe}%
   \def\abbreviationsname{Lista de abreviaturas e siglas}}
+\frameEnglishNames
+\addto\captionsenglish{\frameEnglishNames}
+\addto\captionsbrazilian{\frameBrazilianNames}
 
 % The bibliography is an unnumbered chapter listed in the table of contents
 \renewcommand\bibsection{%
@@ -84,6 +87,52 @@
 \hypersetup{pageanchor=true}
 
 \pagenumbering{roman}
+
+% Extras (paper/extras/, all optional; `just extras` lists them), in the same
+% order as ABNT theses: approval page, dedication, acknowledgments, epigraph
+% Approval page: the signed scan (approval.pdf) when present, otherwise
+% typeset from approval.tex: author, title, purpose, date and a signature
+% line per committee member, the advisor first
+\ifHasApproval
+  {\approvalScan}
+  {\clearpage
+   \pdfbookmark[0]{\approvalpagename}{approval}
+   \begin{center}\singlespacing
+     {\large\authorNames[\\]\par}
+     \vspace{1.5cm}
+     {\Large\bfseries\thePaperTitle\par}
+     \vspace{1.5cm}
+     \ifFieldEmpty\theThesisPurpose{}{%
+       \hfill\begin{minipage}{0.5\textwidth}
+         \raggedright\theThesisPurpose
+       \end{minipage}\par\vspace{1cm}}
+     \approvedname\ \theApprovalDate
+     \forEachCommitteeMember{%
+       \par\vspace{1.5cm}
+       \rule{0.6\textwidth}{0.4pt}\par
+       \textbf{\memberName}\par
+       \ifFieldEmpty\memberRole{}{\memberRole\par}
+       \ifFieldEmpty\memberAffil{}{\memberAffil\par}}
+   \end{center}}
+  {}
+\ifHasExtra{dedication.tex}{%
+  \clearpage
+  \pdfbookmark[0]{\dedicationname}{dedication}
+  \vspace*{\fill}
+  \hfill\begin{minipage}{0.5\textwidth}
+    \itshape\inputExtra{dedication}
+  \end{minipage}}{}
+\ifHasExtra{acknowledgments.tex}{%
+  \chapter*{\acknowledgmentsname}
+  \pdfbookmark[0]{\acknowledgmentsname}{acknowledgments}
+  \inputExtra{acknowledgments}}{}
+\ifHasExtra{epigraph.tex}{%
+  \clearpage
+  \pdfbookmark[0]{\epigraphname}{epigraph}
+  \vspace*{\fill}
+  \hfill\begin{minipage}{0.5\textwidth}
+    \raggedleft\inputExtra{epigraph}
+  \end{minipage}}{}
 
 \forEachAbstract{%
   \begin{otherlanguage}{\abstractLanguage}
