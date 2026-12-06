@@ -17,3 +17,4 @@ ax.set_ylabel("Accuracy")
 ax.legend()
 tf.save(fig, "training")
 # texframe:end plot
+# TODO: a demo todo for `just todo` to list (delete it)
