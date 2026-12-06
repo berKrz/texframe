@@ -1,0 +1,25 @@
+\hOne{Source code}\label{sec:source-code}
+
+Code lives in \code{code/}, next to the generators, and \cmd{inputCode}
+prints it highlighted by minted. \Cref{lst:plot} is a float, numbered and
+captioned in the text like a figure; it shows only the part of
+\code{gen/03-figure.py} between two marker comments,
+\code{# texframe:begin plot} and \code{# texframe:end plot}, so it stays
+right when the code around it changes (\code{lines=12-18} would select
+lines instead). Lines keep their numbers in the file.
+
+\begin{listing}[htbp]
+  \caption{The part of \code{03-figure.py} that draws \cref{fig:training}}
+  \label{lst:plot}
+  \inputCode[region=plot]{gen/03-figure.py}
+\end{listing}
+
+Outside a float, code can run across pages, which suits whole files in an
+appendix: \cref{apx:figure-generator} holds this generator in full. The
+language comes from the file extension, every other option goes to minted,
+and \cmd{setminted} in \code{macros.tex} restyles every listing. Short
+code inside a sentence, such as \code{tf.save(fig, "training")}, uses
+\cmd{code}.
+
+Listings get their own list in theses only when \code{metadata.tex} asks
+for it with \cmd{showLists}, which this demo does.

@@ -1,16 +1,16 @@
 \hOne{Introduction}\label{sec:introduction}
 
-This is texframe's demo. Its sources live in \texttt{demo/}, shaped like a
-real project: the text in \texttt{demo/paper/} and the generators in
-\texttt{demo/code/gen/}. Running \texttt{just demo STYLE} builds it with any
-style into \texttt{build/demo/STYLE/}, and \texttt{just demo all} builds it
-with every style, without touching your own paper. Delete \texttt{demo/}
+This is texframe's demo. Its sources live in \code{demo/}, shaped like a
+real project: the text in \code{demo/paper/} and the generators in
+\code{demo/code/gen/}. Running \code{just demo STYLE} builds it with any
+style into \code{build/demo/STYLE/}, and \code{just demo all} builds it
+with every style, without touching your own paper. Delete \code{demo/}
 once you no longer need it.
 
-Sections are files named \texttt{NN-name.tex} in \texttt{sections/}, and
-their number sets their order: this one is \texttt{01-introduction.tex}.
-\Cref{sec:generated} shows the generated content, and
-\cref{sec:conclusion} closes the tour.
+Sections are files named \code{NN-name.tex} in \code{sections/}, and
+their number sets their order: this one is \code{01-introduction.tex}.
+\Cref{sec:generated} shows the generated content,
+\cref{sec:source-code} source code, and \cref{sec:conclusion} closes the tour.
 
 \hTwo{Headings}
 
@@ -34,17 +34,17 @@ contents.
 \cmd{cite} gives a parenthetical citation \cite{knuth1984texbook}, and
 \cmd{textcite} a textual one: \textcite{lamport1994latex} describes
 \LaTeX\ itself. Each style formats them its own way, which is why content
-uses only these two. The references come from \texttt{refs.bib}, chosen in
-\texttt{metadata.tex} with \cmd{bibFiles}, and include an article
+uses only these two. The references come from \code{refs.bib}, chosen in
+\code{metadata.tex} with \cmd{bibFiles}, and include an article
 \cite{hunter2007matplotlib} and a conference paper
 \cite{krizhevsky2012imagenet}.
 
 \hTwo{Abbreviations}
 
-Abbreviations are defined once in \texttt{abbreviations.tex}. The first
+Abbreviations are defined once in \code{abbreviations.tex}. The first
 \cmd{abbr} spells one out, so this is the first \abbr{CNN} of the main
 text, and later ones are short: \abbr{CNN}. The abstracts and the main
 text each start over. Three more commands never change: \abbrShort{PDF},
 \abbrLong{PDF} and \abbrFull{PDF}. Styles with a list of abbreviations
-show only the ones used, so the \texttt{GPU} defined but never used here
+show only the ones used, so the \code{GPU} defined but never used here
 is left out.

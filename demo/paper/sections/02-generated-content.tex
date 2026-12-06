@@ -2,19 +2,19 @@
 \label{sec:generated}
 
 Numbers, tables and figures that come from code are never typed into the
-text. Executable files in \texttt{code/gen/} write them to
-\texttt{generated/}, and \texttt{just gen} runs them in name order. Here,
-\texttt{demo/code/gen/} holds one generator of each kind; uncomment
-\cmd{highlightValues} in \texttt{macros.tex} to see every generated value
+text. Executable files in \code{code/gen/} write them to
+\code{generated/}, and \code{just gen} runs them in name order. Here,
+\code{demo/code/gen/} holds one generator of each kind; uncomment
+\cmd{highlightValues} in \code{macros.tex} to see every generated value
 in color.
 
 \hTwo{Values}
 
-\texttt{01-values.py} writes a JSON object, and \cmd{genValue} prints its
+\code{01-values.py} writes a JSON object, and \cmd{genValue} prints its
 fields. The made-up model was trained for \genValue{epochs} epochs on
 \genValue{dataset.size} images from the \genValue{dataset.name} set (nested
 objects become dotted keys, and text is printed as it is). Numbers go
-through \texttt{siunitx}, so options format them: the final loss was
+through \code{siunitx}, so options format them: the final loss was
 \genValue[round-mode=places,round-precision=3]{loss} and the learning rate
 \genValue[exponent-mode=scientific]{learningRate}. \cmd{genPercent}
 multiplies by 100: the accuracy was \genPercent{accuracy}, or
@@ -27,7 +27,7 @@ This one is missing on purpose.
 
 \hTwo{Tables}
 
-\texttt{02-table.py} writes a \abbr{CSV} file, and \cmd{genTable} typesets
+\code{02-table.py} writes a \abbr{CSV} file, and \cmd{genTable} typesets
 it as \cref{tab:models}. Caption and label stay in the text. Numeric
 columns are aligned on the decimal marker; the options here replace the
 header, round every number to three places (integer columns are never
@@ -46,10 +46,10 @@ rounded) and set a smaller font.
 
 \hTwo{Figures}
 
-\texttt{03-figure.py} draws \cref{fig:training} with matplotlib
+\code{03-figure.py} draws \cref{fig:training} with matplotlib
 \cite{hunter2007matplotlib}, at its final size, and with a font that matches
 the text of the active style: the helper reads the layout of the last
-build. That is why \texttt{just demo} builds each style, runs the
+build. That is why \code{just demo} builds each style, runs the
 generators and builds again.
 
 \begin{figure}[htbp]

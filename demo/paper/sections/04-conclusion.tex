@@ -1,16 +1,16 @@
 \hOne{Conclusion}\label{sec:conclusion}
 
 Everything above was written once and works with every style: the
-styles in \texttt{styles/} decide the layout, and content uses only the
-commands of \texttt{texframe.sty}. To start your own paper, edit
-\texttt{paper/metadata.tex}, add sections with \texttt{just sections}, pick
-a style with \texttt{just style}, and build with \texttt{just build}.
+styles in \code{styles/} decide the layout, and content uses only the
+commands of \code{texframe.sty}. To start your own paper, edit
+\code{paper/metadata.tex}, add sections with \code{just sections}, pick
+a style with \code{just style}, and build with \code{just build}.
 
 Material that would interrupt the text goes after the references:
 \cref{apx:extra-results} is an appendix and \cref{anx:original-form} an
 annex, both optional.
 
-The optional files in \texttt{extras/} work the same way: each style
+The optional files in \code{extras/} work the same way: each style
 prints the ones it uses, where its norm puts them. Theses show an approval
 page, a dedication, acknowledgments and an epigraph; articles only the
-acknowledgments. Run \texttt{just extras} to see their names.
+acknowledgments. Run \code{just extras} to see their names.
