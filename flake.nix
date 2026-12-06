@@ -46,6 +46,11 @@
               newfloat
               xcolor
 
+              # just count, just diff
+              texcount
+              latexdiff
+              latexpand
+
               abntex2
               # abnTeX2's own dependencies, which nixpkgs doesn't pull in
               enumitem
@@ -77,9 +82,10 @@
           default = pkgs.mkShell {
             packages = [
               tex
-              pkgs.latexminted # the Python helper minted runs to highlight code
               (pkgs.python3.withPackages (ps: [ ps.matplotlib ]))
               pkgs.just
+              pkgs.latexminted # the Python helper minted runs to highlight code
+              pkgs.poppler-utils # pdftotext, for the line count of just count
             ];
           };
         }
