@@ -13,9 +13,9 @@ build:
 watch:
     latexmk -pvc -view=none
 
-# Remove all build output
+# Remove all build output, including minted's cache of highlighted code
 clean:
-    rm -rf build
+    rm -rf build paper/_minted demo/paper/_minted
 
 # Open the compiled PDF
 open: build

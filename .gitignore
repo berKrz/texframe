@@ -15,3 +15,6 @@ demo/paper/generated/
 
 # Python
 __pycache__/
+
+# minted's cache of highlighted code
+_minted/

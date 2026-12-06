@@ -19,6 +19,8 @@
 \RequirePackage{booktabs}
 \RequirePackage{adjustbox}
 \RequirePackage{graphicx}
+% Before hyperref, which must see its listing float (see Source code below)
+\RequirePackage[newfloat]{minted}
 \RequirePackage{hyperref}
 \RequirePackage{cleveref}
 
@@ -624,17 +626,18 @@
 % and not empty}{otherwise}
 % ---------------------------------------------------------------------------
 \ExplSyntaxOn
-\clist_const:Nn \c__tf_lists_clist { figures, tables, abbreviations }
+\clist_new:N \g__tf_lists_known_clist
+\clist_gset:Nn \g__tf_lists_known_clist { figures, tables, abbreviations }
 \clist_new:N \g__tf_lists_shown_clist
 \msg_new:nnnn { texframe } { unknown-list }
   { \iow_char:N\\showLists:~unknown~list~`#1'. }
-  { Known~lists:~\clist_use:Nn \c__tf_lists_clist { ,~ }. }
+  { Known~lists:~\clist_use:Nn \g__tf_lists_known_clist { ,~ }. }
 \NewDocumentCommand \showLists { m }
   {
     \clist_gset:Nn \g__tf_lists_shown_clist {#1}
     \clist_map_inline:Nn \g__tf_lists_shown_clist
       {
-        \clist_if_in:NnF \c__tf_lists_clist {##1}
+        \clist_if_in:NnF \g__tf_lists_known_clist {##1}
           { \msg_error:nnn { texframe } { unknown-list } {##1} }
       }
   }
@@ -688,19 +691,20 @@
     {annex.\noexpand\Alph{\tf@lvl@i}}%
   \input{extras/annexes/_order}}
 
-% #1 #2 lowercase singular/plural, #3 #4 capitalized; \cref follows the
-% package's capitalise option, like cleveref's own names
-% \tf@annexnames@{@preamble} gives the default cleveref builds the reference
-% format from; \tf@annexnames{} sets the names for the current language
-\newcommand\tf@annexnames@[5]{%
+% \cleveref names for texframe's own types (annex, listing)
+% \tf@crefnames@{@preamble}{type}{name}{names}{Name}{Names} gives the
+% default cleveref builds the reference format from; \tf@crefnames{type}...
+% sets the names for the current language. \cref follows the package's
+% capitalise option, like cleveref's own names
+\newcommand\tf@crefnames@[6]{%
   \if@cref@capitalise
-    \csname crefname#1\endcsname{annex}{#4}{#5}%
+    \csname crefname#1\endcsname{#2}{#5}{#6}%
   \else
-    \csname crefname#1\endcsname{annex}{#2}{#3}%
+    \csname crefname#1\endcsname{#2}{#3}{#4}%
   \fi
-  \csname Crefname#1\endcsname{annex}{#4}{#5}}
-\newcommand\tf@annexnames{\tf@annexnames@{}}
-\tf@annexnames@{@preamble}{annex}{annexes}{Annex}{Annexes}
+  \csname Crefname#1\endcsname{#2}{#5}{#6}}
+\newcommand\tf@crefnames{\tf@crefnames@{}}
+\tf@crefnames@{@preamble}{annex}{annex}{annexes}{Annex}{Annexes}
 \newcommand\tf@englishpartnames{%
   \def\annexname{Annex}\def\appendicesname{Appendices}\def\annexesname{Annexes}}
 \newcommand\tf@brazilianpartnames{%
@@ -709,8 +713,8 @@
 % Each language's names go in its babel hooks, added at \begin{document}
 % after cleveref's own (which would otherwise reset them), see \mainLanguage
 \def\tf@languagenames{%
-  \addto\extrasenglish{\tf@annexnames{annex}{annexes}{Annex}{Annexes}}%
-  \addto\extrasbrazilian{\tf@annexnames{anexo}{anexos}{Anexo}{Anexos}}}
+  \addto\extrasenglish{\tf@crefnames{annex}{annex}{annexes}{Annex}{Annexes}}%
+  \addto\extrasbrazilian{\tf@crefnames{annex}{anexo}{anexos}{Anexo}{Anexos}}}
 \@ifpackageloaded{babel}{%
   \addto\captionsenglish{\tf@englishpartnames}%
   \addto\captionsbrazilian{\tf@brazilianpartnames}%
@@ -780,5 +784,209 @@
   \addto\captionsenglish{\def\advisorname{Advisor}\def\coadvisorname{Co-advisor}}%
   \addto\captionsbrazilian{\def\advisorname{Orientador}\def\coadvisorname{Coorientador}}%
   \addto\captionsbrazil{\def\advisorname{Orientador}\def\coadvisorname{Coorientador}}}{}
+
+% ---------------------------------------------------------------------------
+% Source code, highlighted by minted (Python's Pygments, run through
+% latexminted, which TeX Live lets run without -shell-escape):
+%   \inputCode[options]{path}   path relative to code/
+%     region=NAME   only the lines between two marker lines in the file,
+%                   containing "texframe:begin NAME" and "texframe:end NAME"
+%                   (in any comment syntax; the markers aren't printed)
+%     lines=A-B     only lines A to B
+%     language=L    Pygments lexer name; by default from the file extension
+%     anything else goes to minted as it is (see its manual)
+%   Inside a listing float it is numbered and captioned in the text, like a
+%   figure ("Code 1" / "Código 1"); outside one it is plain code that breaks
+%   across pages (refer to the heading above it)
+%   \code{text}   inline code, printed exactly as typed (no %, balanced braces)
+% Restyle with minted's own \setminted{...} in macros.tex
+% A missing file or region prints ??path?? and warns, like missing generated
+% content; frames ask \ifHasCodes{list shown and not empty}{otherwise}
+% ---------------------------------------------------------------------------
+\setminted{linenos, breaklines, fontsize=\small, style=bw}
+
+\newcommand\tf@englishcodenames{%
+  \renewcommand\listingname{Code}%
+  \renewcommand\listlistingname{List of Source Code}}
+\newcommand\tf@braziliancodenames{%
+  \renewcommand\listingname{C\'odigo}%
+  \renewcommand\listlistingname{Lista de c\'odigos}}
+\tf@englishcodenames
+\@ifpackageloaded{babel}{%
+  \addto\captionsenglish{\tf@englishcodenames}%
+  \addto\captionsbrazilian{\tf@braziliancodenames}%
+  \addto\captionsbrazil{\tf@braziliancodenames}}{}
+\tf@crefnames@{@preamble}{listing}{code}{codes}{Code}{Codes}
+\g@addto@macro\tf@languagenames{%
+  \addto\extrasenglish{\tf@crefnames{listing}{code}{codes}{Code}{Codes}}%
+  \addto\extrasbrazilian{\tf@crefnames{listing}{c\'odigo}{c\'odigos}{C\'odigo}{C\'odigos}}}
+
+% Under memoir (abnTeX2), the list entries newfloat copies from figures
+% print the figure name ("Figure 3.1 - ..."): use the code name instead
+\@ifclassloaded{memoir}{%
+  \renewcommand*\l@listing[2]{%
+    {\renewcommand\cftfigurename{\listingname\space}\l@figure{#1}{#2}}}}{}
+
+% Whether the document has listing floats, recorded like figures and tables
+\AddToHook{env/listing/begin}{\global\let\tf@usedcode\relax}
+\AtEndDocument{%
+  \if@filesw\ifdefined\tf@usedcode
+    \immediate\write\@auxout{\string\tfHasCodes}\fi\fi}
+\newcommand\tfHasCodes{\global\let\tf@hascode\relax}
+\newcommand\tf@ifusedcodes{%
+  \ifdefined\tf@hascode\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+
+\ExplSyntaxOn
+\clist_gput_right:Nn \g__tf_lists_known_clist { codes }
+\NewDocumentCommand \ifHasCodes { +m +m }
+  { \__tf_if_list_shown:nnnn { codes } { \tf@ifusedcodes } {#1} {#2} }
+
+% Turning text into a string doubles every #, so undo that
+\tl_new:N \l__tf_code_inline_tl
+\NewDocumentCommand \code { m }
+  {
+    \tl_set:Ne \l__tf_code_inline_tl { \tl_to_str:n {#1} }
+    \exp_args:NNee \tl_replace_all:Nnn \l__tf_code_inline_tl
+      { \c_hash_str \c_hash_str } { \c_hash_str }
+    \texttt { \l__tf_code_inline_tl }
+  }
+\pdfstringdefDisableCommands { \cs_set:Npn \code #1 {#1} }
+
+\ior_new:N \g__tf_code_ior
+\int_new:N \l__tf_code_line_int
+\int_new:N \l__tf_code_first_int
+\int_new:N \l__tf_code_last_int
+\tl_new:N \l__tf_code_region_tl
+\tl_new:N \l__tf_code_lines_tl
+\tl_new:N \l__tf_code_language_tl
+\tl_new:N \l__tf_code_path_tl
+\tl_new:N \l__tf_code_options_tl
+\clist_new:N \l__tf_code_minted_clist
+\keys_define:nn { texframe / code }
+  {
+    region   .tl_set:N = \l__tf_code_region_tl ,
+    lines    .tl_set:N = \l__tf_code_lines_tl ,
+    language .tl_set:N = \l__tf_code_language_tl ,
+  }
+\msg_new:nnn { texframe } { code-region }
+  { Region~`#2'~not~found~in~#1~(expected~lines~containing~
+    `texframe:begin~#2'~and~`texframe:end~#2'). }
+
+% Pygments lexer for a file extension; the extension itself when not listed
+% (many lexers are named after it)
+\cs_new:Npn \__tf_code_lexer:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        { py } { python }      { sh } { bash }        { bash } { bash }
+        { c } { c }            { h } { c }            { cpp } { cpp }
+        { hpp } { cpp }        { cc } { cpp }         { js } { javascript }
+        { ts } { typescript }  { java } { java }      { r } { r }
+        { jl } { julia }       { m } { matlab }       { tex } { latex }
+        { sty } { latex }      { json } { json }      { yml } { yaml }
+        { yaml } { yaml }      { toml } { toml }      { sql } { sql }
+        { rs } { rust }        { go } { go }          { hs } { haskell }
+        { nix } { nix }        { rb } { ruby }        { lua } { lua }
+        { html } { html }      { css } { css }        { md } { markdown }
+        { php } { php }        { kt } { kotlin }      { cs } { csharp }
+      }
+      {#1}
+  }
+
+% Finds the region's first and last line (0 when a marker is missing)
+\cs_new_protected:Npn \__tf_code_find_region:nn #1#2
+  {
+    \int_zero:N \l__tf_code_line_int
+    \int_zero:N \l__tf_code_first_int
+    \int_zero:N \l__tf_code_last_int
+    \ior_open:Nn \g__tf_code_ior {#1}
+    \ior_str_map_inline:Nn \g__tf_code_ior
+      {
+        \int_incr:N \l__tf_code_line_int
+        % A trailing space on both sides, so "train" doesn't match "training"
+        \str_if_in:nnT { ##1 ~ } { texframe:begin ~ #2 ~ }
+          { \int_set:Nn \l__tf_code_first_int { \l__tf_code_line_int + 1 } }
+        \str_if_in:nnT { ##1 ~ } { texframe:end ~ #2 ~ }
+          {
+            \int_set:Nn \l__tf_code_last_int { \l__tf_code_line_int - 1 }
+            \ior_map_break:
+          }
+      }
+    \ior_close:N \g__tf_code_ior
+  }
+
+\NewDocumentCommand \inputCode { O{} m }
+  {
+    \group_begin:
+    \tl_set:Nn \l__tf_code_path_tl { ../code/#2 }
+    \keys_set_known:nnN { texframe / code } {#1} \l__tf_code_minted_clist
+    \tl_if_empty:NT \l__tf_code_language_tl
+      {
+        \file_parse_full_name:nNNN {#2} \l_tmpa_tl \l_tmpb_tl \l__tf_code_language_tl
+        \tl_set:Nx \l__tf_code_language_tl
+          {
+            \exp_args:Ne \__tf_code_lexer:n
+              { \str_lowercase:f { \tl_tail:N \l__tf_code_language_tl } }
+          }
+      }
+    \tl_set:Nx \l__tf_code_options_tl { \clist_use:Nn \l__tf_code_minted_clist { , } }
+    \file_if_exist:VTF \l__tf_code_path_tl
+      {
+        \bool_set_true:N \l_tmpa_bool
+        \tl_if_empty:NF \l__tf_code_region_tl
+          {
+            \__tf_code_find_region:VV \l__tf_code_path_tl \l__tf_code_region_tl
+            \bool_lazy_or:nnTF
+              { \int_compare_p:n { \l__tf_code_first_int = 0 } }
+              { \int_compare_p:n { \l__tf_code_last_int < \l__tf_code_first_int } }
+              {
+                \msg_warning:nnVV { texframe } { code-region }
+                  \l__tf_code_path_tl \l__tf_code_region_tl
+                \use:x { \exp_not:N \tf@missing [Code]
+                  { \exp_not:n {#2} : \l__tf_code_region_tl } }
+                \bool_set_false:N \l_tmpa_bool
+              }
+              {
+                \tl_put_left:Nx \l__tf_code_options_tl
+                  {
+                    firstline = \int_use:N \l__tf_code_first_int ,
+                    lastline = \int_use:N \l__tf_code_last_int ,
+                  }
+              }
+          }
+        \tl_if_empty:NF \l__tf_code_lines_tl
+          {
+            \seq_set_split:NnV \l_tmpa_seq { - } \l__tf_code_lines_tl
+            \tl_put_left:Nx \l__tf_code_options_tl
+              {
+                firstline = \seq_item:Nn \l_tmpa_seq { 1 } ,
+                lastline = \seq_item:Nn \l_tmpa_seq { 2 } ,
+              }
+          }
+        % Opening the file makes latexmk track it, so editing the code
+        % rebuilds (minted reads it from Python, which latexmk doesn't see)
+        \ior_open:NV \g__tf_code_ior \l__tf_code_path_tl
+        \ior_close:N \g__tf_code_ior
+        \bool_if:NT \l_tmpa_bool
+          {
+            \use:x
+              {
+                \exp_not:N \inputminted
+                  [ \exp_not:V \l__tf_code_options_tl ]
+                  { \l__tf_code_language_tl } { \l__tf_code_path_tl }
+              }
+          }
+      }
+      {
+        \tf@missingfile{\l__tf_code_path_tl}
+        \tf@missing[Code]{#2}
+      }
+    \group_end:
+  }
+\cs_generate_variant:Nn \__tf_code_find_region:nn { VV }
+\cs_generate_variant:Nn \msg_warning:nnnn { nnVV }
+\cs_generate_variant:Nn \seq_set_split:Nnn { NnV }
+\cs_generate_variant:Nn \ior_open:Nn { NV }
+\ExplSyntaxOff
 
 \endinput
