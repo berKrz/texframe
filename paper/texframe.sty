@@ -150,7 +150,9 @@
 \paperPlace{}
 \newcommand\paperYear[1]{\gdef\thePaperYear{#1}}
 \paperYear{\the\year}
-\newcommand\advisor[1]{\gdef\theAdvisor{#1}}
+% \advisor[affiliation]{name}: the affiliation is optional, used on the
+% approval page, where the advisor signs first
+\newcommand\advisor[2][]{\gdef\theAdvisor{#2}\gdef\theAdvisorAffil{#1}}
 \advisor{}
 \newcommand\coadvisor[1]{\gdef\theCoadvisor{#1}}
 \coadvisor{}
@@ -628,13 +630,15 @@
 % For frames that title them themselves: \annexname ("Annex"/"Anexo"),
 % \appendicesname and \annexesname ("Appendices"/"Apêndices", ...)
 % ---------------------------------------------------------------------------
-% #1 folder; also announces a missing list, so latexmk rebuilds when the
-% first file of that folder appears
-\newcommand\tf@ifhasorder[1]{%
-  \IfFileExists{#1/_order.tex}
+% \tf@ifhasfile{path}{if it exists}{if not}; also announces a missing file,
+% so latexmk rebuilds when it appears
+\newcommand\tf@ifhasfile[1]{%
+  \IfFileExists{#1}
     {\let\tf@next\@firstoftwo}
-    {\tf@missingfile{#1/_order.tex}\let\tf@next\@secondoftwo}%
+    {\tf@missingfile{#1}\let\tf@next\@secondoftwo}%
   \tf@next}
+% #1 folder: whether it has files, i.e. whether its list exists
+\newcommand\tf@ifhasorder[1]{\tf@ifhasfile{#1/_order.tex}}
 \newcommand\ifHasAppendices{\tf@ifhasorder{extras/appendices}}
 \newcommand\ifHasAnnexes{\tf@ifhasorder{extras/annexes}}
 
@@ -676,5 +680,70 @@
   \addto\captionsenglish{\tf@englishpartnames}%
   \addto\captionsbrazilian{\tf@brazilianpartnames}%
   \addto\captionsbrazil{\tf@brazilianpartnames}}{}
+
+% ---------------------------------------------------------------------------
+% Extras: optional files with fixed names in extras/, each printed only when
+% present; frames decide where each goes (and may ignore some):
+%   dedication.tex  acknowledgments.tex  epigraph.tex
+%   approval.tex    data for a typeset approval page:
+%                   \approvalDate{text}, \committeeMember{name}{affiliation}
+%   approval.pdf    signed scan, used instead of approval.tex when present
+% `just extras` lists them
+% Frames use:
+%   \ifHasExtra{file}{if present}{if not}   \inputExtra{name}
+%   \ifHasApproval{scan}{typeset}{none}     reads approval.tex before {typeset}
+%   \approvalScan                           inserts every page of the scan
+%   \forEachCommitteeMember{..\memberName \memberAffil \memberRole..}
+%     the advisor first (when set), with \memberRole = \advisorname; then
+%     each \committeeMember, with an empty \memberRole
+%   \theApprovalDate
+% ---------------------------------------------------------------------------
+\RequirePackage{pdfpages}
+
+\newcommand\ifHasExtra[1]{\tf@ifhasfile{extras/#1}}
+\newcommand\inputExtra[1]{\input{extras/#1}}
+
+\newcommand\ifHasApproval[3]{%
+  \ifHasExtra{approval.pdf}
+    {\PackageInfo{texframe}{approval page: extras/approval.pdf (scan)}#1}
+    {\ifHasExtra{approval.tex}
+      {\PackageInfo{texframe}{approval page: typeset from extras/approval.tex}%
+       \inputExtra{approval}#2}
+      {#3}}}
+\newcommand\approvalScan{\includepdf[pages=-]{extras/approval.pdf}}
+
+\newcommand\approvalDate[1]{\gdef\theApprovalDate{#1}}
+\approvalDate{}
+\newcount\tf@nmembers
+\newcommand\committeeMember[2]{%
+  \global\advance\tf@nmembers 1
+  \expandafter\gdef\csname tf@m@name@\the\tf@nmembers\endcsname{#1}%
+  \expandafter\gdef\csname tf@m@affil@\the\tf@nmembers\endcsname{#2}}
+
+% The placeholders point at the stored values, which are never expanded here
+\newcommand\forEachCommitteeMember[1]{%
+  \begingroup
+  \ifFieldEmpty\theAdvisor{}{%
+    \def\memberName{\theAdvisor}\def\memberAffil{\theAdvisorAffil}%
+    \def\memberRole{\advisorname}#1}%
+  \def\memberRole{}%
+  \@tempcnta\z@
+  \loop\ifnum\@tempcnta<\tf@nmembers
+    \advance\@tempcnta\@ne
+    \edef\memberName{\expandafter\noexpand
+      \csname tf@m@name@\the\@tempcnta\endcsname}%
+    \edef\memberAffil{\expandafter\noexpand
+      \csname tf@m@affil@\the\@tempcnta\endcsname}%
+    #1%
+  \repeat
+  \endgroup}
+
+% Role names, in both languages; frames may also use them on title pages
+\providecommand\advisorname{Advisor}
+\providecommand\coadvisorname{Co-advisor}
+\@ifpackageloaded{babel}{%
+  \addto\captionsenglish{\def\advisorname{Advisor}\def\coadvisorname{Co-advisor}}%
+  \addto\captionsbrazilian{\def\advisorname{Orientador}\def\coadvisorname{Coorientador}}%
+  \addto\captionsbrazil{\def\advisorname{Orientador}\def\coadvisorname{Coorientador}}}{}
 
 \endinput

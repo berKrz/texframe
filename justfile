@@ -45,6 +45,10 @@ annexes *names:
 annex-add name position:
     tools/numbered.sh annexes add {{ name }} {{ position }}
 
+# List the optional extras (dedication, acknowledgments, ...), marking those present
+extras:
+    tools/extras.sh
+
 # Close numbering gaps (01, 02, 03, ...) in sections, appendices and annexes
 renumber:
     tools/numbered.sh all renumber

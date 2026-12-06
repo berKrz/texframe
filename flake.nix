@@ -28,6 +28,8 @@
               siunitx
               booktabs
               adjustbox
+              pdfpages # scanned approval page (extras/approval.pdf)
+              eso-pic # pdfpages' own dependency
 
               abntex2
               # abnTeX2's own dependencies, which nixpkgs doesn't pull in

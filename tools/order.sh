@@ -44,3 +44,6 @@ write_order() {
 write_order sections
 write_order extras/appendices
 write_order extras/annexes
+
+# Misspelled extras would be silently ignored
+tools/extras.sh --check "${1:-.}"
