@@ -46,6 +46,10 @@ annexes *names:
 annex-add name position:
     tools/numbered.sh annexes add {{ name }} {{ position }}
 
+# Count words, PDF lines, pages, figures, tables, code, references and todos
+count: build
+    @tools/count.py
+
 # List open todos: \todo{...} notes in paper/ and TODO comments in code/
 todo:
     tools/todo.sh

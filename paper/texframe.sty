@@ -971,10 +971,30 @@
           }
         % Opening the file makes latexmk track it, so editing the code
         % rebuilds (minted reads it from Python, which latexmk doesn't see)
+        % reading it counts its lines, for `just count`
+        \int_zero:N \l__tf_code_line_int
         \ior_open:NV \g__tf_code_ior \l__tf_code_path_tl
+        \ior_str_map_inline:Nn \g__tf_code_ior { \int_incr:N \l__tf_code_line_int }
         \ior_close:N \g__tf_code_ior
         \bool_if:NT \l_tmpa_bool
           {
+            % Lines shown: the selected range, or the whole file
+            \tl_if_in:NnT \l__tf_code_options_tl { firstline }
+              {
+                \int_set:Nn \l__tf_code_line_int
+                  {
+                    \int_max:nn { 0 }
+                      {
+                        \tl_if_empty:NTF \l__tf_code_region_tl
+                          {
+                            \seq_item:Nn \l_tmpa_seq { 2 }
+                            - \seq_item:Nn \l_tmpa_seq { 1 } + 1
+                          }
+                          { \l__tf_code_last_int - \l__tf_code_first_int + 1 }
+                      }
+                  }
+              }
+            \iow_log:e { texframe:~code~lines~\int_use:N \l__tf_code_line_int }
             \use:x
               {
                 \exp_not:N \inputminted
