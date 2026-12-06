@@ -50,6 +50,10 @@ annex-add name position:
 count: build
     @tools/count.py
 
+# Mark the changes since REF (a tag, branch or commit) in build/diff/diff.pdf
+diff ref:
+    tools/diff.sh {{ ref }}
+
 # List open todos: \todo{...} notes in paper/ and TODO comments in code/
 todo:
     tools/todo.sh
