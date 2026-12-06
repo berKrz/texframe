@@ -15,6 +15,9 @@ $do_cd   = 1;
 # Output paths become relative to paper/ as well, hence ../build
 $out_dir = $ENV{TEXFRAME_BUILD} // '../build';
 
+# Don't wrap log lines at 79 characters, so tools/report.py can read them
+$ENV{max_print_line} = 10000; # bibtex rejects larger values
+
 # pdfLaTeX by default, a style can override this in its own snippet
 $pdf_mode = 1;
 set_tex_cmds('-interaction=nonstopmode -file-line-error -synctex=1 %O %S');

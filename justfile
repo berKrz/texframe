@@ -5,13 +5,14 @@ opener := if os() == "macos" { "open" } else { "setsid -f xdg-open" }
 default:
     @just --list
 
-# Compile the paper
+# Compile the paper, then report its problems (undefined references, ...)
 build:
     latexmk
+    @tools/report.py build/main.log
 
-# Recompile on every save
+# Recompile on every save, reporting problems after each build
 watch:
-    latexmk -pvc -view=none
+    latexmk -pvc -view=none -e '$success_cmd = q({{ justfile_directory() }}/tools/report.py {{ justfile_directory() }}/build/main.log)'
 
 # Remove all build output, including minted's cache of highlighted code
 clean:

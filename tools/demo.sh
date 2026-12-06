@@ -6,6 +6,8 @@
 # generators run again (figures need that style's layout) and it is rebuilt
 # With "all", every style is built even when one fails, and the exit status
 # says whether any did
+# Each style's line counts the problems tools/report.py finds in its log;
+# with one style, the problems are listed too
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -30,7 +32,13 @@ build() {
         TEXFRAME_BUILD=$out tools/gen.sh demo &&
         TEXFRAME_PROJECT=demo TEXFRAME_BUILD=$out latexmk
     } >"$log" 2>&1; then
-        echo "ok    $style -> ${out#"$PWD"/}/main.pdf"
+        local n
+        n=$(tools/report.py --count "$out/main.log")
+        echo "ok    $style ($n problem$( (( n == 1 )) || echo s)) -> ${out#"$PWD"/}/main.pdf"
+        # One style: the problems themselves (all: just the counts)
+        if [[ -z ${quiet:-} ]]; then
+            tools/report.py "$out/main.log" demo/paper | sed 's/^/      /'
+        fi
     else
         echo "FAIL  $style (log: ${log#"$PWD"/})"
         # -file-line-error lines (file:line: message) point at the cause
@@ -40,7 +48,7 @@ build() {
 }
 
 if [[ ${1:-} == all ]]; then
-    failed=0
+    failed=0 quiet=1
     for dir in styles/*/; do
         build "$(basename "$dir")" || failed=$((failed + 1))
     done
