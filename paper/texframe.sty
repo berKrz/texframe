@@ -485,6 +485,50 @@
     {\includegraphics[#1]{generated/figures/#2.pdf}}
     {\tf@missingfile{generated/figures/#2.pdf}\tf@missing[Figure]{#2}}}
 
+% ---------------------------------------------------------------------------
+% Static figures: images made outside the project's code (diagrams, photos,
+% screenshots), in figures/ (subfolders allowed):
+%   \inputStaticFigure{NAME}        figures/NAME.pdf, .png, .jpg or .jpeg
+%                                   (the first found), at its natural size
+%                                   but shrunk to fit the column (and 80% of
+%                                   the text height); never enlarged
+%   \inputStaticFigure[opts]{NAME}  options go to \includegraphics instead
+% PDF keeps diagrams sharp at any size; export SVG to PDF first (pdfLaTeX
+% can't read SVG
+% A missing figure prints ??NAME?? in red and warns, like
+% a generated one
+% ---------------------------------------------------------------------------
+\newcommand\tf@staticexts{pdf,png,jpg,jpeg}
+\newsavebox\tf@staticbox
+\NewDocumentCommand\inputStaticFigure{O{} m}{%
+  \let\tf@staticfile\relax
+  \@for\tf@ext:=\tf@staticexts\do{%
+    \ifx\tf@staticfile\relax
+      \IfFileExists{figures/#2.\tf@ext}
+        {\xdef\tf@staticfile{figures/#2.\tf@ext}}{}%
+    \fi}%
+  \ifx\tf@staticfile\relax
+    % Every format it could become, so latexmk rebuilds when one appears
+    \@for\tf@ext:=\tf@staticexts\do{\tf@missingfile{figures/#2.\tf@ext}}%
+    \tf@missing[Figure]{#2}%
+  \else
+    \if\relax\detokenize{#1}\relax
+      \tf@fitstatic{\tf@staticfile}%
+    \else
+      \includegraphics[#1]{\tf@staticfile}%
+    \fi
+  \fi}
+% Natural size, unless wider than the line or taller than 80% of the text
+\newcommand\tf@fitstatic[1]{%
+  \sbox\tf@staticbox{\includegraphics{#1}}%
+  \ifdim\wd\tf@staticbox>\linewidth
+    \includegraphics[width=\linewidth,height=.8\textheight,keepaspectratio]{#1}%
+  \else\ifdim\ht\tf@staticbox>.8\textheight
+    \includegraphics[width=\linewidth,height=.8\textheight,keepaspectratio]{#1}%
+  \else
+    \usebox\tf@staticbox
+  \fi\fi}
+
 % Captured now, while " is still an ordinary character (babel's Portuguese
 % makes it active later)
 \edef\tf@q{\string"}
