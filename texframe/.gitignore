@@ -1,0 +1,11 @@
+# texframe's own generated files (the project's are in the root .gitignore)
+
+# Demo: tools/demo.sh switches the style link and regenerates outputs for
+# every style it builds
+demo/paper/style
+demo/paper/generated/
+demo/paper/_minted/
+demo/paper/**/_order.tex
+
+# Python
+__pycache__/

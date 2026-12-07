@@ -1,0 +1,26 @@
+\hOne{Conclusion}\label{sec:conclusion}
+
+Everything above was written once and works with every style: the style
+decides the layout, and content uses only the commands of
+\code{texframe.sty}. The template's styles come with it, and your own
+go in \code{styles/}. To start your own paper, edit
+\code{paper/metadata.tex}, add sections with \code{just sections}, pick
+a style with \code{just style}, and build with \code{just build}.
+
+Material that would interrupt the text goes after the references:
+\cref{apx:extra-results} is an appendix and \cref{anx:original-form} an
+annex, both optional.
+
+The optional files in \code{extras/} work the same way: each style
+prints the ones it uses, where its norm puts them. Theses show an approval
+page, a dedication, acknowledgments and an epigraph; articles only the
+acknowledgments. Run \code{just extras} to see their names.
+
+While you write, \cmd{todo} leaves a visible note like the one below. For
+the final version, \cmd{hideTodos} hides every note at once (put it in
+\code{macros.tex}), and \code{just todo} lists them all, along with the
+\code{TODO} comments in \code{code/}. Every build reports problems such as undefined references,
+\code{just count} counts words, lines and elements, and
+\code{just diff REF} marks what changed since a git tag or commit.
+
+\todo{A demo note: delete it, or hide every note with \cmd{hideTodos}.}

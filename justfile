@@ -8,15 +8,15 @@ default:
 # Compile the paper, then report its problems (undefined references, ...)
 build:
     latexmk
-    @tools/report.py build/main.log
+    @texframe/tools/report.py build/main.log
 
 # Recompile on every save, reporting problems after each build
 watch:
-    latexmk -pvc -view=none -e '$success_cmd = q({{ justfile_directory() }}/tools/report.py {{ justfile_directory() }}/build/main.log)'
+    latexmk -pvc -view=none -e '$success_cmd = q({{ justfile_directory() }}/texframe/tools/report.py {{ justfile_directory() }}/build/main.log)'
 
 # Remove all build output, including minted's cache of highlighted code
 clean:
-    rm -rf build paper/_minted demo/paper/_minted
+    rm -rf build paper/_minted texframe/demo/paper/_minted
 
 # Open the compiled PDF
 open: build
@@ -24,66 +24,66 @@ open: build
 
 # List sections, or append new ones: just sections intro method results
 sections *names:
-    tools/numbered.sh sections new {{ names }}
+    texframe/tools/numbered.sh sections new {{ names }}
 
 # Insert a section at a position, shifting later ones (e.g. "just section-add discussion 4")
 section-add name position:
-    tools/numbered.sh sections add {{ name }} {{ position }}
+    texframe/tools/numbered.sh sections add {{ name }} {{ position }}
 
 # List appendices, or append new ones (optional; printed after the references)
 appendices *names:
-    tools/numbered.sh appendices new {{ names }}
+    texframe/tools/numbered.sh appendices new {{ names }}
 
 # Insert an appendix at a position, shifting later ones
 appendix-add name position:
-    tools/numbered.sh appendices add {{ name }} {{ position }}
+    texframe/tools/numbered.sh appendices add {{ name }} {{ position }}
 
 # List annexes, or append new ones (optional; material by others, after the appendices)
 annexes *names:
-    tools/numbered.sh annexes new {{ names }}
+    texframe/tools/numbered.sh annexes new {{ names }}
 
 # Insert an annex at a position, shifting later ones
 annex-add name position:
-    tools/numbered.sh annexes add {{ name }} {{ position }}
+    texframe/tools/numbered.sh annexes add {{ name }} {{ position }}
 
 # Count words, PDF lines, pages, figures, tables, code, references and todos
 count: build
-    @tools/count.py
+    @texframe/tools/count.py
 
 # Mark the changes since REF (a tag, branch or commit) in build/diff/diff.pdf
 diff ref:
-    tools/diff.sh {{ ref }}
+    texframe/tools/diff.sh {{ ref }}
 
 # List open todos: \todo{...} notes in paper/ and TODO comments in code/
 todo:
-    tools/todo.sh
+    texframe/tools/todo.sh
 
 # List the optional extras (dedication, acknowledgments, ...), marking those present
 extras:
-    tools/extras.sh
+    texframe/tools/extras.sh
 
 # Close numbering gaps (01, 02, 03, ...) in sections, appendices and annexes
 renumber:
-    tools/numbered.sh all renumber
+    texframe/tools/numbered.sh all renumber
 
 # Run code/gen/ generators in order, then convert their values for LaTeX
 gen:
-    tools/gen.sh
+    texframe/tools/gen.sh
 
 # List styles (* marks the active one), or switch to one: just style abnt-thesis
 style *name:
-    tools/style.sh {{ name }}
+    texframe/tools/style.sh {{ name }}
 
-# Build demo/ into build/demo/STYLE/ (default: the active style; all: every style)
+# Build texframe's demo into build/demo/STYLE/ (default: the active style; all: every style)
 demo style="":
-    tools/demo.sh {{ style }}
+    texframe/tools/demo.sh {{ style }}
 
 # Build the demo and open its PDF (all: every style that built)
 demo-open style="":
     #!/usr/bin/env bash
     set -uo pipefail
     # Progress goes to the terminal; the PDFs of styles that built are kept
-    pdfs=$(tools/demo.sh {{ style }} | tee /dev/stderr | sed -n 's/^ok .* -> //p')
+    pdfs=$(texframe/tools/demo.sh {{ style }} | tee /dev/stderr | sed -n 's/^ok .* -> //p')
     status=$?
     while read -r pdf; do
         [[ -n $pdf ]] && {{ opener }} "$pdf" >/dev/null 2>&1
