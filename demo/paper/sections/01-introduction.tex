@@ -48,3 +48,21 @@ text each start over. Three more commands never change: \abbrShort{PDF},
 \abbrLong{PDF} and \abbrFull{PDF}. Styles with a list of abbreviations
 show only the ones used, so the \code{GPU} defined but never used here
 is left out.
+
+\hTwo{Static figures}
+
+Not every figure comes from code. Diagrams drawn in other tools, photos and
+screenshots go in \code{figures/}, and \cmd{inputStaticFigure} places them,
+finding the file whether it is a PDF, PNG or JPEG. \Cref{fig:pipeline} is
+one: a diagram of texframe itself, drawn with Mermaid and exported to PDF,
+which stays sharp at any size; its source, \code{pipeline.mmd}, sits next
+to it. Unless options say otherwise, a static figure keeps its natural size
+but shrinks to fit the column, so a large screenshot never runs off the page
+and a small icon is never blurred by enlarging it.
+
+\begin{figure}[htbp]
+  \centering
+  \inputStaticFigure{pipeline}
+  \caption{How texframe turns code and text into a PDF}
+  \label{fig:pipeline}
+\end{figure}

@@ -1,0 +1,10 @@
+%% texframe's pipeline, for demo/paper/figures/pipeline.pdf
+%% Export: mmdc -i pipeline.mmd -o pipeline.pdf -t neutral
+flowchart LR
+  gen["<b>code/gen/</b><br/>generators"] -- "just gen" --> generated["<b>paper/generated/</b><br/>values, tables, figures"]
+  generated --> sty
+  code["<b>code/</b><br/>source files"] --> sty
+  text["<b>paper/</b><br/>sections, extras, metadata"] --> sty
+  figures["<b>paper/figures/</b><br/>static figures"] --> sty
+  sty["<b>texframe.sty</b><br/>semantic layer"] --> frame["<b>styles/NAME/</b><br/>layout of the venue"]
+  frame -- "just build" --> pdf["<b>build/main.pdf</b>"]
