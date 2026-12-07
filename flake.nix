@@ -1,5 +1,5 @@
 {
-  description = "texframe: LaTeX template for articles and theses";
+  description = "A paper written with texframe";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -18,74 +18,18 @@
       devShells = forAllSystems (
         pkgs:
         let
-          tex = pkgs.texliveSmall.withPackages (
-            ps: with ps; [
-              latexmk
-              cleveref
-              natbib
-              babel-portuges
-              hyphen-portuguese
-              siunitx
-              booktabs
-              adjustbox
-              pdfpages # scanned approval page (extras/approval.pdf)
-              eso-pic # pdfpages' own dependency
-
-              minted # code listings (\inputCode)
-              # minted's own dependencies, which nixpkgs doesn't pull in
-              fvextra
-              fancyvrb
-              upquote
-              lineno
-              latex2pydata
-              pgf # provides pgfkeys
-              pgfopts
-              catchfile
-              etoolbox
-              float
-              newfloat
-              xcolor
-
-              # just count, just diff
-              texcount
-              latexdiff
-              latexpand
-
-              abntex2
-              # abnTeX2's own dependencies, which nixpkgs doesn't pull in
-              enumitem
-              ifoddpage
-              relsize
-              translations
-              varwidth
-              setspace
-
-              newtx
-              # newtx's own dependencies, which nixpkgs doesn't pull in
-              xstring
-              mweights
-              fontaxes
-              carlisle
-              kastrup
-              oberdiek # provides centernot.sty
-              etextools
-              trimspaces
-              txfonts # monospaced font (txtt) newtxtext uses for \texttt
-
-              # Helvetica (the "Arial-like" font option)
-              psnfss
-              helvetic
-            ]
-          );
+          # texframe's environment (texframe/default.nix, managed by `just
+          # update`); add TeX or Python packages for your paper here
+          texframe = import ./texframe {
+            inherit pkgs;
+            extraTexPackages = ps: [ ];
+            extraPythonPackages = ps: [ ];
+          };
         in
         {
           default = pkgs.mkShell {
-            packages = [
-              tex
-              (pkgs.python3.withPackages (ps: [ ps.matplotlib ]))
-              pkgs.just
-              pkgs.latexminted # the Python helper minted runs to highlight code
-              pkgs.poppler-utils # pdftotext, for the line count of just count
+            packages = texframe.packages ++ [
+              # your own tools
             ];
           };
         }
