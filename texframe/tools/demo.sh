@@ -10,6 +10,7 @@
 # with one style, the problems are listed too
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+source texframe/tools/stylelib.sh
 
 demo=texframe/demo
 [[ -d $demo/paper ]] || { echo "error: $demo/paper not found" >&2; exit 1; }
@@ -18,14 +19,15 @@ build() {
     local style=$1
     local out=$PWD/build/demo/$style
     local log=$out/demo.log
-    if [[ ! -f texframe/styles/$style/frame.tex ]]; then
-        echo "FAIL  $style (no texframe/styles/$style/frame.tex)"
+    local dir
+    dir=$(style_dir "$style") || {
+        echo "FAIL  $style (no such style)"
         return 1
-    fi
+    }
     mkdir -p "$out"
     # The demo's paper/style is ignored by git, so switching it changes
-    # nothing tracked (../../styles from there is texframe/styles)
-    ln -sfn "../../styles/$style" $demo/paper/style
+    # nothing tracked; ../../.. from there is the repo root
+    ln -sfn "../../../$dir" $demo/paper/style
     # Generating before the first build too means the files exist when it
     # runs, so latexmk records them and rebuilds when the second run changes them
     if {
@@ -51,8 +53,10 @@ build() {
 
 if [[ ${1:-} == all ]]; then
     failed=0 quiet=1
-    for dir in texframe/styles/*/; do
-        build "$(basename "$dir")" || failed=$((failed + 1))
+    # Read first: a build reading standard input mustn't swallow the list
+    mapfile -t styles < <(style_names)
+    for style in "${styles[@]}"; do
+        build "$style" || failed=$((failed + 1))
     done
     (( failed == 0 )) || { echo "$failed style(s) failed"; exit 1; }
 else
