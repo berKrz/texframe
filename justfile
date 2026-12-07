@@ -1,91 +1,11 @@
-pdf := "build/main.pdf"
-opener := if os() == "macos" { "open" } else { "setsid -f xdg-open" }
+# Your recipes go here, texframe's (build, count, demo, ...) come from
+# texframe/recipes.just, which `just update` manages; `just --list` shows all
+import 'texframe/recipes.just'
 
-# List available recipes
+# `just` alone lists every recipe (the default must be in this file)
 default:
     @just --list
 
-# Compile the paper, then report its problems (undefined references, ...)
-build:
-    latexmk
-    @texframe/tools/report.py build/main.log
-
-# Recompile on every save, reporting problems after each build
-watch:
-    latexmk -pvc -view=none -e '$success_cmd = q({{ justfile_directory() }}/texframe/tools/report.py {{ justfile_directory() }}/build/main.log)'
-
-# Remove all build output, including minted's cache of highlighted code
-clean:
-    rm -rf build paper/_minted texframe/demo/paper/_minted
-
-# Open the compiled PDF
-open: build
-    {{ opener }} {{ pdf }} >/dev/null 2>&1
-
-# List sections, or append new ones: just sections intro method results
-sections *names:
-    texframe/tools/numbered.sh sections new {{ names }}
-
-# Insert a section at a position, shifting later ones (e.g. "just section-add discussion 4")
-section-add name position:
-    texframe/tools/numbered.sh sections add {{ name }} {{ position }}
-
-# List appendices, or append new ones (optional; printed after the references)
-appendices *names:
-    texframe/tools/numbered.sh appendices new {{ names }}
-
-# Insert an appendix at a position, shifting later ones
-appendix-add name position:
-    texframe/tools/numbered.sh appendices add {{ name }} {{ position }}
-
-# List annexes, or append new ones (optional; material by others, after the appendices)
-annexes *names:
-    texframe/tools/numbered.sh annexes new {{ names }}
-
-# Insert an annex at a position, shifting later ones
-annex-add name position:
-    texframe/tools/numbered.sh annexes add {{ name }} {{ position }}
-
-# Count words, PDF lines, pages, figures, tables, code, references and todos
-count: build
-    @texframe/tools/count.py
-
-# Mark the changes since REF (a tag, branch or commit) in build/diff/diff.pdf
-diff ref:
-    texframe/tools/diff.sh {{ ref }}
-
-# List open todos: \todo{...} notes in paper/ and TODO comments in code/
-todo:
-    texframe/tools/todo.sh
-
-# List the optional extras (dedication, acknowledgments, ...), marking those present
-extras:
-    texframe/tools/extras.sh
-
-# Close numbering gaps (01, 02, 03, ...) in sections, appendices and annexes
-renumber:
-    texframe/tools/numbered.sh all renumber
-
-# Run code/gen/ generators in order, then convert their values for LaTeX
-gen:
-    texframe/tools/gen.sh
-
-# List styles (* marks the active one), or switch to one: just style abnt-thesis
-style *name:
-    texframe/tools/style.sh {{ name }}
-
-# Build texframe's demo into build/demo/STYLE/ (default: the active style; all: every style)
-demo style="":
-    texframe/tools/demo.sh {{ style }}
-
-# Build the demo and open its PDF (all: every style that built)
-demo-open style="":
-    #!/usr/bin/env bash
-    set -uo pipefail
-    # Progress goes to the terminal; the PDFs of styles that built are kept
-    pdfs=$(texframe/tools/demo.sh {{ style }} | tee /dev/stderr | sed -n 's/^ok .* -> //p')
-    status=$?
-    while read -r pdf; do
-        [[ -n $pdf ]] && {{ opener }} "$pdf" >/dev/null 2>&1
-    done <<< "$pdfs"
-    exit $status
+# Add your own recipes below, e.g.
+# figures:
+#     inkscape paper/figures/diagram.svg -o paper/figures/diagram.pdf
