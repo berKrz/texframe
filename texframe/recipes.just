@@ -60,6 +60,10 @@ diff ref:
 todo:
     @cd "{{ root }}" && texframe/tools/todo.sh
 
+# Update texframe/ from the template repository (staged for review, not committed)
+update:
+    @cd "{{ root }}" && texframe/tools/update.sh
+
 # List the optional extras (dedication, acknowledgments, ...), marking those present
 extras:
     @cd "{{ root }}" && texframe/tools/extras.sh

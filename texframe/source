@@ -1,0 +1,5 @@
+# Where texframe comes from, for `just update`, which records here the
+# template commit this project is on (empty in the template itself)
+url=https://github.com/berKrz/texframe.git
+branch=main
+commit=
